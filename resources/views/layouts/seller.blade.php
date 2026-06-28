@@ -5,23 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Seller Dashboard - Banglar Bariwala</title>
+    <title>Seller Dashboard - {{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }}</title>
+    @if(!empty($siteSettings['site_favicon']))
+        <link rel="icon" type="image/x-icon" href="{{ $siteSettings['site_favicon'] }}">
+    @else
+        <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    @endif
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link class="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body {
-            font-family: 'Outfit', sans-serif;
+        :root {
+            --color-header-bg: {{ $siteSettings['theme_header_bg'] ?? '#000000' }};
+            --color-body-bg: {{ $siteSettings['theme_body_bg'] ?? '#000000' }};
+            --color-footer-bg: {{ $siteSettings['theme_footer_bg'] ?? '#000000' }};
+            --color-text: {{ $siteSettings['theme_text_color'] ?? '#FFFFFF' }};
+            --color-button-bg: {{ $siteSettings['theme_button_bg'] ?? '#660033' }};
+            --color-button-hover: {{ $siteSettings['theme_button_hover'] ?? '#7A003D' }};
         }
-        .gradient-bg {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        body {
+            font-family: 'Poppins', sans-serif !important;
+            background-color: var(--color-body-bg) !important;
+            color: var(--color-text) !important;
+        }
+        .gradient-bg, button[type="submit"] {
+            background: var(--color-button-bg) !important;
+            color: #FFFFFF !important;
+            transition: all 0.3s ease !important;
+        }
+        .gradient-bg:hover, button[type="submit"]:hover {
+            background: var(--color-button-hover) !important;
+        }
+        /* Custom overrides to match dynamic colors */
+        .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400 {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        .text-white {
+            color: #FFFFFF !important;
+        }
+        header {
+            background-color: var(--color-header-bg) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        aside {
+            background-color: #0b0b0b !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        .bg-white, .rounded-3xl, .rounded-2xl {
+            background-color: rgba(255, 255, 255, 0.04) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            color: var(--color-text) !important;
+        }
+        input, select, textarea {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #FFFFFF !important;
         }
     </style>
 </head>
@@ -31,12 +76,16 @@
     <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800">
         <!-- Logo -->
         <div class="h-20 flex items-center px-6 border-b border-slate-800 gap-2">
-            <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
-                <i class="fa-solid fa-hotel text-sm"></i>
-            </div>
-            <span class="text-lg font-bold tracking-tight text-white">
-                Host<span class="text-emerald-400 font-light">Panel</span>
-            </span>
+            @if(!empty($siteSettings['site_logo']))
+                <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" class="h-8 max-w-[180px] object-contain">
+            @else
+                <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
+                    <i class="fa-solid fa-hotel text-sm"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    Host<span class="text-emerald-400 font-light">Panel</span>
+                </span>
+            @endif
         </div>
 
         <!-- Navigation Links -->
@@ -48,13 +97,7 @@
             
             <a href="{{ route('seller.profile') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('seller.profile') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                 <i class="fa-solid fa-id-card w-5 text-center"></i>
-                <span>Profile &amp; KYC</span>
-                @php
-                    $profile = Auth::user()->sellerProfile;
-                @endphp
-                @if(!$profile || $profile->kyc_status !== 'approved')
-                    <span class="ml-auto w-2.5 h-2.5 rounded-full bg-amber-500" title="KYC Incomplete"></span>
-                @endif
+                <span>Profile Settings</span>
             </a>
 
             <a href="{{ route('seller.properties.create') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('seller.properties.create') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -66,6 +109,7 @@
                 <i class="fa-solid fa-envelope-open-text w-5 text-center"></i>
                 <span>Property Leads</span>
                 @php
+                    $profile = Auth::user()->sellerProfile;
                     $profileId = $profile->id ?? 0;
                     $pendingLeads = \App\Models\Enquiry::whereHas('property', function($q) use ($profileId) {
                         $q->where('seller_profile_id', $profileId);
@@ -109,15 +153,9 @@
             <h2 class="font-bold text-xl text-slate-800">@yield('page_title', 'Overview')</h2>
             
             <div class="flex items-center gap-4">
-                @if($profile && $profile->membership_status === 'approved')
-                    <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white shadow shadow-amber-500/10 px-3 py-1.5 rounded-full flex items-center gap-1.5 animate-pulse">
-                        <i class="fa-solid fa-crown"></i> Premium Host
-                    </span>
-                @else
-                    <a href="{{ route('seller.profile') }}" class="text-[10px] font-bold uppercase tracking-wider border border-slate-200 hover:border-amber-400 text-slate-500 hover:text-amber-500 px-3 py-1.5 rounded-full flex items-center gap-1 transition-all">
-                        Upgrade to Premium
-                    </a>
-                @endif
+                <span class="text-xs text-slate-400 font-light bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+                    Role: <strong class="text-slate-700 uppercase font-semibold">Seller</strong>
+                </span>
             </div>
         </header>
 

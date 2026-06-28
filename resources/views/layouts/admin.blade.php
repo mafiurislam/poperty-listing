@@ -5,23 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Admin Portal - Banglar Bariwala</title>
+    <title>Admin Portal - {{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }}</title>
+    @if(!empty($siteSettings['site_favicon']))
+        <link rel="icon" type="image/x-icon" href="{{ $siteSettings['site_favicon'] }}">
+    @else
+        <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    @endif
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body {
-            font-family: 'Outfit', sans-serif;
+        :root {
+            --color-header-bg: {{ $siteSettings['theme_header_bg'] ?? '#000000' }};
+            --color-body-bg: {{ $siteSettings['theme_body_bg'] ?? '#000000' }};
+            --color-footer-bg: {{ $siteSettings['theme_footer_bg'] ?? '#000000' }};
+            --color-text: {{ $siteSettings['theme_text_color'] ?? '#FFFFFF' }};
+            --color-button-bg: {{ $siteSettings['theme_button_bg'] ?? '#660033' }};
+            --color-button-hover: {{ $siteSettings['theme_button_hover'] ?? '#7A003D' }};
         }
-        .gradient-bg {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        body {
+            font-family: 'Poppins', sans-serif !important;
+            background-color: var(--color-body-bg) !important;
+            color: var(--color-text) !important;
+        }
+        .gradient-bg, button[type="submit"] {
+            background: var(--color-button-bg) !important;
+            color: #FFFFFF !important;
+            transition: all 0.3s ease !important;
+        }
+        .gradient-bg:hover, button[type="submit"]:hover {
+            background: var(--color-button-hover) !important;
+        }
+        /* Custom overrides to match dynamic colors */
+        .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400 {
+            color: rgba(255, 255, 255, 0.7) !important;
+        }
+        .text-white {
+            color: #FFFFFF !important;
+        }
+        header {
+            background-color: var(--color-header-bg) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        aside {
+            background-color: #0b0b0b !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        .bg-white, .rounded-3xl, .rounded-2xl {
+            background-color: rgba(255, 255, 255, 0.04) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            color: var(--color-text) !important;
+        }
+        input, select, textarea {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #FFFFFF !important;
         }
     </style>
 </head>
@@ -31,12 +76,16 @@
     <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800">
         <!-- Logo -->
         <div class="h-20 flex items-center px-6 border-b border-slate-800 gap-2">
-            <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
-                <i class="fa-solid fa-hotel text-sm"></i>
-            </div>
-            <span class="text-lg font-bold tracking-tight text-white">
-                Admin<span class="text-emerald-400 font-light">Panel</span>
-            </span>
+            @if(!empty($siteSettings['site_logo']))
+                <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" class="h-8 max-w-[180px] object-contain">
+            @else
+                <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
+                    <i class="fa-solid fa-hotel text-sm"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    Admin<span class="text-emerald-400 font-light">Panel</span>
+                </span>
+            @endif
         </div>
 
         <!-- Navigation Links -->
@@ -51,6 +100,11 @@
             <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.categories.*') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                 <i class="fa-solid fa-tags w-5 text-center"></i>
                 <span>Manage Categories</span>
+            </a>
+
+            <a href="{{ route('admin.settings') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.settings') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                <i class="fa-solid fa-gears w-5 text-center"></i>
+                <span>Website Settings</span>
             </a>
 
             <hr class="border-slate-800 my-4">

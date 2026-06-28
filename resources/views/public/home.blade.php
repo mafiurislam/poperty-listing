@@ -2,7 +2,9 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="relative bg-slate-900 overflow-hidden min-h-[85vh] flex items-center pt-10">
+<section class="relative bg-slate-900 overflow-hidden min-h-[85vh] flex items-center pt-10" style="background-image: url('{{ $siteSettings['homepage_banner'] ?? 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=1600&auto=format&fit=crop' }}'); background-size: cover; background-position: center;">
+    <!-- Dark overlay to ensure readability -->
+    <div class="absolute inset-0 bg-slate-950/80 z-0"></div>
     <!-- Abstract background decorations -->
     <div class="absolute inset-0 z-0 opacity-30">
         <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-emerald-500 blur-[120px]"></div>
@@ -17,15 +19,15 @@
             <!-- Hero Text -->
             <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <i class="fa-solid fa-sparkles text-emerald-400"></i> Easy &amp; Verified Property Search
+                    <i class="fa-solid fa-sparkles text-emerald-400"></i> {{ __('Easy & Verified Property Search') }}
                 </span>
                 
                 <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
-                    Find Your Perfect Home in <span class="gradient-text">West Bengal</span>
+                    {!! str_replace('Bariwala', '<span class="gradient-text">Bariwala</span>', e($siteSettings['site_name'] ?? 'Banglar Bariwala')) !!}
                 </h1>
                 
                 <p class="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
-                    Banglar Bariwala connects you directly with verified hosts, landlords, and real estate advisors. No hidden charges. Complete transparency.
+                    {{ $siteSettings['site_tagline'] ?? "Bengal's Premium Property Listing Portal" }}
                 </p>
 
                 <!-- Features Badges -->
@@ -52,7 +54,7 @@
                     
                     <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
                         <i class="fa-solid fa-magnifying-glass text-emerald-400 text-lg"></i>
-                        Find Property
+                        {{ __('Find Property') }}
                     </h3>
 
                     <!-- Search Form -->
@@ -62,17 +64,17 @@
                         <div class="grid grid-cols-2 gap-2 bg-slate-800/80 p-1 rounded-xl">
                             <label class="cursor-pointer text-center">
                                 <input type="radio" name="listing_type" value="rent" class="peer hidden" checked>
-                                <span class="block py-2.5 rounded-lg text-sm font-semibold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition-all">Rent</span>
+                                <span class="block py-2.5 rounded-lg text-sm font-semibold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition-all">{{ __('Rent') }}</span>
                             </label>
                             <label class="cursor-pointer text-center">
                                 <input type="radio" name="listing_type" value="sale" class="peer hidden">
-                                <span class="block py-2.5 rounded-lg text-sm font-semibold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition-all">Buy</span>
+                                <span class="block py-2.5 rounded-lg text-sm font-semibold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition-all">{{ __('Buy') }}</span>
                             </label>
                         </div>
 
                         <!-- Keyword -->
                         <div class="space-y-1.5">
-                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Search Keyword</label>
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ __('Search Keyword') }}</label>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500"><i class="fa-solid fa-font"></i></span>
                                 <input type="text" name="keyword" placeholder="e.g. flat near Salt Lake, villa" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500 transition-colors placeholder:text-slate-500">
@@ -83,9 +85,9 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <!-- City -->
                             <div class="space-y-1.5">
-                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">City</label>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ __('City') }}</label>
                                 <select name="city" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl py-3 px-3.5 text-sm focus:outline-none focus:border-emerald-500 transition-colors">
-                                    <option value="">All Cities</option>
+                                    <option value="">{{ __('All Cities') }}</option>
                                     @foreach($cities as $city)
                                         <option value="{{ $city }}">{{ $city }}</option>
                                     @endforeach
@@ -94,9 +96,9 @@
 
                             <!-- Category -->
                             <div class="space-y-1.5">
-                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Type</label>
+                                <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ __('Type') }}</label>
                                 <select name="category" class="w-full bg-slate-800/50 border border-slate-700 text-white rounded-xl py-3 px-3.5 text-sm focus:outline-none focus:border-emerald-500 transition-colors">
-                                    <option value="">All Types</option>
+                                    <option value="">{{ __('All Types') }}</option>
                                     @foreach($categories as $cat)
                                         <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
                                     @endforeach
@@ -106,7 +108,7 @@
 
                         <!-- Search Button -->
                         <button type="submit" class="w-full gradient-bg hover:shadow-emerald-500/20 shadow-lg text-white font-bold py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 mt-2 group">
-                            <span>Search Listings</span>
+                            <span>{{ __('Search Listings') }}</span>
                             <i class="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
                         </button>
                     </form>
@@ -121,8 +123,8 @@
 <section class="py-20 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span class="text-emerald-600 font-bold text-xs uppercase tracking-widest">Categories</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Explore Properties by Category</h2>
+            <span class="text-emerald-600 font-bold text-xs uppercase tracking-widest">{{ __('Categories') }}</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">{{ __('Explore Properties by Category') }}</h2>
             <p class="text-slate-500 font-light leading-relaxed">
                 Whether you want to rent a cozy studio flat or buy a luxury suburban villa, we have properties categorized to fit your exact lifestyle.
             </p>
@@ -169,15 +171,15 @@
         
         <div class="flex flex-col md:flex-row justify-between items-center mb-16 gap-6">
             <div class="space-y-3 text-center md:text-left max-w-2xl">
-                <span class="text-emerald-600 font-bold text-xs uppercase tracking-widest">Handpicked Listings</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Featured Properties</h2>
+                <span class="text-emerald-600 font-bold text-xs uppercase tracking-widest">{{ __('Handpicked Listings') }}</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">{{ __('Featured Properties') }}</h2>
                 <p class="text-slate-500 font-light leading-relaxed">
                     Premium and curated property listings uploaded by verified hosts. Enjoy priority virtual tour scheduling.
                 </p>
             </div>
             
             <a href="{{ route('properties.browse') }}" class="flex items-center gap-2 text-emerald-600 font-semibold hover:text-emerald-700 transition-colors group">
-                <span>View All Properties</span>
+                <span>{{ __('View All Properties') }}</span>
                 <i class="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
             </a>
         </div>
@@ -189,16 +191,16 @@
                     
                     <!-- Image -->
                     <div class="relative h-64 overflow-hidden">
-                        <img src="{{ $property->images->first()->image_path ?? 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop' }}" alt="{{ $property->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="{{ $property->images->first()->image_path ?? 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop' }}" alt="{{ $property->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                         
                         <!-- Badges -->
                         <div class="absolute top-4 left-4 flex flex-col gap-2">
-                            <span class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white {{ $property->listing_type === 'sale' ? 'bg-indigo-600 shadow-indigo-600/20' : 'bg-emerald-600 shadow-emerald-600/20' }} shadow-md">
-                                For {{ ucfirst($property->listing_type) }}
+                            <span class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white {{ $property->listing_type === 'sale' ? 'bg-indigo-650' : 'bg-emerald-650' }} shadow-md">
+                                {{ $property->listing_type === 'sale' ? __('For Sale') : __('For Rent') }}
                             </span>
                             @if($property->sellerProfile->isPremium())
-                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500 text-white shadow-md shadow-amber-500/20 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-crown text-[10px]"></i> Premium
+                                <span class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500 text-white shadow-md flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crown text-[10px]"></i> {{ __('Premium') }}
                                 </span>
                             @endif
                         </div>
@@ -261,7 +263,7 @@
                                 </div>
                                 <div class="text-xs">
                                     <p class="font-bold text-slate-800 line-clamp-1">{{ $property->sellerProfile->business_name ?? $property->sellerProfile->user->name }}</p>
-                                    <span class="text-slate-400 font-light">Verified Host</span>
+                                    <span class="text-slate-400 font-light">{{ __('Verified Host') }}</span>
                                 </div>
                             </div>
 
@@ -342,10 +344,10 @@
 
                     <div class="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
                         <a href="{{ route('register') }}" class="gradient-bg hover:shadow-lg hover:shadow-emerald-500/10 text-white font-bold px-8 py-3.5 rounded-xl transition-all duration-300">
-                            Register as Host
+                            {{ __('Register as Host') }}
                         </a>
                         <a href="{{ route('login') }}" class="border border-slate-700 hover:bg-slate-800/80 text-white font-semibold px-8 py-3.5 rounded-xl transition-all">
-                            Host Login
+                            {{ __('Host Login') }}
                         </a>
                     </div>
                 </div>

@@ -36,6 +36,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     
     // Manage Settings (like QR Code)
     Route::post('/settings/qr-code', [AdminController::class, 'updateQrCode'])->name('settings.qr-code');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
     
     // Categories CRUD
     Route::get('/categories', [AdminController::class, 'categoriesIndex'])->name('categories.index');
@@ -67,3 +69,11 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
 });
 
 require __DIR__.'/auth.php';
+
+// Language Switcher Route
+Route::get('/lang/{locale}', function ($locale) {
+    if (in_array($locale, ['en', 'bn'])) {
+        session()->put('locale', $locale);
+    }
+    return redirect()->back();
+})->name('locale.switch');

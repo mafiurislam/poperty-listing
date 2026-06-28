@@ -238,7 +238,24 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 4. Seed settings (Demo QR Code)
+        // 4. Seed settings (Demo QR Code & Branding/Contact settings)
         Setting::set('payment_qr_code', 'https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg');
+        Setting::set('site_name', 'Banglar Bariwala');
+        Setting::set('site_tagline', "Bengal's Premium Property Listing Portal");
+        Setting::set('primary_color', '#059669');
+        Setting::set('secondary_color', '#10b981');
+        Setting::set('company_name', 'Banglar Bariwala');
+        Setting::set('contact_phone', '+91 (33) 4001-5002');
+        Setting::set('whatsapp_number', '+919876543210');
+        Setting::set('contact_email', 'support@banglarbariwala.com');
+        Setting::set('office_address', 'Salt Lake Sector V, Kolkata, India');
+        Setting::set('theme_header_bg', '#000000');
+        Setting::set('theme_body_bg', '#000000');
+        Setting::set('theme_footer_bg', '#000000');
+        Setting::set('theme_text_color', '#FFFFFF');
+        Setting::set('theme_button_bg', '#660033');
+        Setting::set('theme_button_hover', '#7A003D');
+        Setting::set('theme_link_color', '#FFFFFF');
+        Setting::set('logo_width', '150');
     }
 }
