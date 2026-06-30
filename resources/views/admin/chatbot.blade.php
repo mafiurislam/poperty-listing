@@ -88,7 +88,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">AI Model Name</label>
-                            <input type="text" name="chatbot_ai_model" value="{{ $settings['chatbot_ai_model'] ?? 'gemini-2.5-flash-lite' }}" placeholder="e.g., gemini-2.5-flash-lite or gpt-4o-mini" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                            <input type="text" name="chatbot_ai_model" value="{{ $settings['chatbot_ai_model'] ?? 'gemini-2.5-flash' }}" placeholder="e.g., gemini-2.5-flash or gpt-4o-mini" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Temperature (0.0 - 1.0)</label>

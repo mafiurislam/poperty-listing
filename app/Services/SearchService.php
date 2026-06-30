@@ -62,7 +62,7 @@ class SearchService
     }
 
     /**
-     * Extract alphanumeric keywords, ignoring small stop words.
+     * Extract alphanumeric keywords, ignoring small stop words, and expand them with synonyms/spelling corrections.
      */
     protected function extractKeywords(string $query): array
     {
@@ -80,6 +80,54 @@ class SearchService
             return strlen($word) > 2 && !in_array($word, $stopWords);
         });
 
-        return array_values(array_unique($filtered));
+        $expanded = [];
+        $synonyms = [
+            'apartment' => ['flat', 'apartment', 'residential'],
+            'apartments' => ['flat', 'apartment', 'residential'],
+            'flat' => ['flat', 'apartment'],
+            'flats' => ['flat', 'apartment'],
+            'house' => ['villa', 'house', 'bungalow'],
+            'houses' => ['villa', 'house', 'bungalow'],
+            'villa' => ['villa', 'house', 'bungalow'],
+            'villas' => ['villa', 'house', 'bungalow'],
+            'bungalow' => ['villa', 'house', 'bungalow'],
+            'home' => ['flat', 'house', 'villa', 'property'],
+            'homes' => ['flat', 'house', 'villa', 'property'],
+            'rent' => ['rent', 'rental', 'rentals'],
+            'rental' => ['rent', 'rental', 'rentals'],
+            'rentals' => ['rent', 'rental', 'rentals'],
+            'buy' => ['sale', 'buy', 'purchase'],
+            'purchase' => ['sale', 'buy', 'purchase'],
+            'sale' => ['sale', 'buy', 'purchase'],
+            'pricing' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'price' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'cost' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'fee' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'charge' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'payment' => ['price', 'cost', 'fee', 'charge', 'payment'],
+            'contact' => ['phone', 'whatsapp', 'email', 'address', 'contact', 'office', 'support'],
+            'support' => ['phone', 'whatsapp', 'email', 'address', 'contact', 'office', 'support'],
+            'office' => ['phone', 'whatsapp', 'email', 'address', 'contact', 'office', 'support'],
+            'kolkatta' => ['kolkata'],
+            'calcuta' => ['kolkata'],
+            'calcutta' => ['kolkata'],
+            'shiliguri' => ['siliguri'],
+            'silegeri' => ['siliguri'],
+            'durgapure' => ['durgapur'],
+            'ভাড়া' => ['rent', 'ভাড়া'],
+            'যোগাযোগ' => ['contact', 'phone', 'whatsapp', 'email', 'address'],
+        ];
+
+        foreach ($filtered as $word) {
+            $normalizedWord = strtolower($word);
+            $expanded[] = $normalizedWord;
+            if (isset($synonyms[$normalizedWord])) {
+                foreach ($synonyms[$normalizedWord] as $syn) {
+                    $expanded[] = $syn;
+                }
+            }
+        }
+
+        return array_values(array_unique($expanded));
     }
 }

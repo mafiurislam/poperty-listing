@@ -16,12 +16,12 @@ class OpenAIService
         $provider = Setting::get('chatbot_ai_provider', 'gemini');
         $apiKey = Setting::get('chatbot_api_key') ?: env('GEMINI_API_KEY') ?: env('OPENAI_API_KEY');
         
-        if (empty($apiKey)) {
-            Log::warning('RAG AI Chatbot: API key is empty.');
+        $apiKey = trim($apiKey);
+
+        if (empty($apiKey) || $apiKey === 'xxxxxxxxxxxxxxxx') {
+            Log::warning('RAG AI Chatbot: API key is empty or placeholder.');
             return $this->getFallbackMessage();
         }
-
-        $apiKey = trim($apiKey);
 
         $temperature = (float) Setting::get('chatbot_temperature', '0.7');
         $maxTokens = (int) Setting::get('chatbot_max_tokens', '500');
@@ -132,7 +132,7 @@ class OpenAIService
      */
     protected function callGemini(string $message, string $systemInstructions, array $history, string $apiKey, float $temperature, int $maxTokens): string
     {
-        $model = Setting::get('chatbot_ai_model', 'gemini-2.5-flash-lite');
+        $model = Setting::get('chatbot_ai_model', 'gemini-2.5-flash');
         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
         // Format and alternate roles strictly for Gemini to prevent 400 Bad Request

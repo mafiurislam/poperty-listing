@@ -239,6 +239,9 @@ class AdminController extends Controller
 
         foreach ($fields as $field) {
             if ($request->has($field)) {
+                if ($field === 'chatbot_api_key' && $request->input($field) === 'xxxxxxxxxxxxxxxx') {
+                    continue;
+                }
                 Setting::set($field, $request->input($field));
             } else {
                 // Handle checkbox toggles not sent in POST

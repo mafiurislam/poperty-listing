@@ -325,7 +325,7 @@ class DatabaseSeeder extends Seeder
         Setting::set('chatbot_fallback_message_bn', 'আমি দুঃখিত, আমার সংযোগে সমস্যা হচ্ছে। অনুগ্রহ করে একটু পর চেষ্টা করুন বা সরাসরি আমাদের অফিসে যোগাযোগ করুন।');
         Setting::set('chatbot_suggested_questions', 'Show me 2 BHK flats, Under 30 Lakhs, Kolkata, Listing fee FAQ');
         Setting::set('chatbot_ai_provider', 'gemini');
-        Setting::set('chatbot_ai_model', 'gemini-2.5-flash-lite');
+        Setting::set('chatbot_ai_model', 'gemini-2.5-flash');
         Setting::set('chatbot_logging_enabled', '1');
 
         // Seed custom FAQs in knowledge base

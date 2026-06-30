@@ -231,4 +231,43 @@ class RagChatbotTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('success');
     }
+
+    public function test_admin_can_run_gemini_diagnostic_test(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Gemini Diagnostic',
+            'email' => 'admin@test-gemini-diagnostic.com',
+            'password' => bcrypt('password'),
+            'role' => 'super_admin',
+            'phone' => '7777777776'
+        ]);
+
+        $this->actingAs($admin);
+
+        Setting::set('chatbot_ai_provider', 'gemini');
+        Setting::set('chatbot_ai_model', 'gemini-2.5-flash-lite');
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => 'Hello from Gemini!']
+                            ],
+                            'role' => 'model'
+                        ],
+                        'finishReason' => 'STOP',
+                        'index' => 0
+                    ]
+                ]
+            ], 200)
+        ]);
+
+        $response = $this->post(route('admin.settings.chatbot.test'));
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $response->assertSessionHas('success', 'AI Connection Test Successful! Response: Hello from Gemini!');
+    }
 }
+

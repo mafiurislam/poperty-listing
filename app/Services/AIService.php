@@ -36,8 +36,10 @@ class AIService
         $provider = Setting::get('chatbot_ai_provider', 'gemini');
         $apiKey = Setting::get('chatbot_api_key') ?: env('GEMINI_API_KEY') ?: env('OPENAI_API_KEY');
         
-        if (empty($apiKey)) {
-            Log::warning('AI Chatbot: API key is not configured.');
+        $apiKey = trim($apiKey);
+        
+        if (empty($apiKey) || $apiKey === 'xxxxxxxxxxxxxxxx') {
+            Log::warning('AI Chatbot: API key is not configured or placeholder.');
             return Setting::get('chatbot_fallback_message_en', 'I am sorry, but my AI system is currently unconfigured. Please contact support.');
         }
 
@@ -153,7 +155,7 @@ class AIService
      */
     protected function callGemini(string $message, string $context, array $history, string $apiKey): string
     {
-        $model = Setting::get('chatbot_ai_model', 'gemini-2.5-flash-lite');
+        $model = Setting::get('chatbot_ai_model', 'gemini-2.5-flash');
         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
         $systemInstruction = $this->getSystemInstructions($context);
@@ -173,10 +175,12 @@ class AIService
             'parts' => [['text' => $message]]
         ];
 
+        $sanitizedContents = $this->sanitizeGeminiContents($contents);
+
         try {
             $response = Http::withoutVerifying()->withHeaders(['Content-Type' => 'application/json'])
                 ->post($url, [
-                    'contents' => $contents,
+                    'contents' => $sanitizedContents,
                     'systemInstruction' => [
                         'parts' => [['text' => $systemInstruction]]
                     ]
@@ -268,5 +272,35 @@ class AIService
     protected function getFallbackMessage(): string
     {
         return Setting::get('chatbot_fallback_message_en', 'I am sorry, but I am having trouble connecting to my AI service. Please contact customer support directly.');
+    }
+
+    /**
+     * Sanitize Gemini contents to alternate role strictly (user -> model) and start with user.
+     */
+    protected function sanitizeGeminiContents(array $contents): array
+    {
+        $sanitized = [];
+        $lastRole = null;
+
+        foreach ($contents as $turn) {
+            $role = $turn['role'];
+            if ($role === $lastRole) {
+                // Merge consecutive message parts of the same role
+                if (!empty($sanitized)) {
+                    $lastIndex = count($sanitized) - 1;
+                    $sanitized[$lastIndex]['parts'][0]['text'] .= "\n" . $turn['parts'][0]['text'];
+                }
+            } else {
+                $sanitized[] = $turn;
+                $lastRole = $role;
+            }
+        }
+
+        // Ensure the first message starts with 'user' role
+        while (!empty($sanitized) && $sanitized[0]['role'] !== 'user') {
+            array_shift($sanitized);
+        }
+
+        return $sanitized;
     }
 }
