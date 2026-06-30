@@ -5,176 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }} - {{ $siteSettings['site_tagline'] ?? 'Premium Property Listing' }}</title>
+    <title>{{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }} - {{ $siteSettings['site_tagline'] ?? 'Premium Property Portal' }}</title>
+
+    <!-- Google Fonts Dynamic Loader -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    @if(($siteSettings['site_font'] ?? 'Inter') === 'Poppins')
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @elseif(($siteSettings['site_font'] ?? 'Inter') === 'Manrope')
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @endif
+
+    <!-- Favicon -->
     @if(!empty($siteSettings['site_favicon']))
-        <link rel="icon" type="image/x-icon" href="{{ $siteSettings['site_favicon'] }}">
+        <link rel="icon" type="image/*" href="{{ $siteSettings['site_favicon'] }}">
     @else
         <link rel="icon" type="image/x-icon" href="/favicon.ico">
     @endif
 
-    <!-- Google Fonts: Poppins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- Heroicons CDN for easy standard icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Dynamic Theme System -->
     <style>
         :root {
-            --color-header-bg: {{ $siteSettings['theme_header_bg'] ?? '#000000' }};
-            --color-body-bg: {{ $siteSettings['theme_body_bg'] ?? '#000000' }};
-            --color-footer-bg: {{ $siteSettings['theme_footer_bg'] ?? '#000000' }};
-            --color-text: {{ $siteSettings['theme_text_color'] ?? '#FFFFFF' }};
-            --color-button-bg: {{ $siteSettings['theme_button_bg'] ?? '#660033' }};
-            --color-button-hover: {{ $siteSettings['theme_button_hover'] ?? '#7A003D' }};
-            --color-link: {{ $siteSettings['theme_link_color'] ?? '#FFFFFF' }};
-        }
-        body {
-            font-family: 'Poppins', sans-serif !important;
-            background-color: var(--color-body-bg) !important;
-            color: var(--color-text) !important;
-            font-size: 17px !important;
-        }
-        
-        /* Sticky Header */
-        .sticky-header {
-            position: sticky !important;
-            top: 0 !important;
-            background-color: var(--color-header-bg) !important;
-            z-index: 50 !important;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            --header-bg: {{ $siteSettings['header_bg_color'] ?? '#003333' }};
+            --footer-bg: {{ $siteSettings['footer_bg_color'] ?? '#003333' }};
+            --body-bg: {{ $siteSettings['body_bg_color'] ?? '#004d4d' }};
+            --primary-color: {{ $siteSettings['primary_color'] ?? '#00cc99' }};
+            --secondary-color: {{ $siteSettings['secondary_color'] ?? '#00b386' }};
+            
+            --button-color: {{ $siteSettings['button_color'] ?? '#00cc99' }};
+            --button-hover: {{ $siteSettings['button_hover_color'] ?? '#00b386' }};
+            --link-color: {{ $siteSettings['link_color'] ?? '#00cc99' }};
+            --hover-color: {{ $siteSettings['hover_color'] ?? '#00b386' }};
+            --card-bg: {{ $siteSettings['card_bg_color'] ?? '#006666' }};
+            --border-color: {{ $siteSettings['border_color'] ?? '#008080' }};
+            --text-color: {{ $siteSettings['text_color'] ?? '#FFFFFF' }};
+            --font-family: '{{ $siteSettings['site_font'] ?? 'Inter' }}', sans-serif;
         }
 
-        /* Typography sizing overrides */
-        h1 {
-            font-size: clamp(2.5rem, 5vw, 3rem) !important; /* 40px - 48px */
-            line-height: 1.25 !important;
-            font-weight: 800 !important;
-            color: var(--color-text) !important;
+        body {
+            font-family: var(--font-family) !important;
+            background-color: var(--body-bg) !important;
+            color: var(--text-color) !important;
         }
-        h2, h3 {
-            font-size: clamp(1.375rem, 3vw, 1.75rem) !important; /* 22px - 28px */
-            font-weight: 700 !important;
-            color: var(--color-text) !important;
+
+        h1, h2, h3, h4, h5, h6, .font-serif {
+            font-family: var(--font-family) !important;
         }
-        p, span, label, td, th {
-            font-size: clamp(1.0625rem, 2vw, 1.125rem) !important; /* 17px - 18px */
+
+        /* Glassmorphic Navbar Custom styles */
+        .glass-nav {
+            background-color: var(--header-bg) !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            backdrop-filter: blur(12px);
         }
-        
-        /* Dynamic link styles */
-        a {
-            color: var(--color-link);
-            transition: all 0.3s ease;
+
+        .footer-bg {
+            background-color: var(--footer-bg) !important;
+            border-top: 1px solid var(--border-color) !important;
         }
-        a:hover {
-            color: var(--color-button-hover) !important;
+
+        .glass-card {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            backdrop-filter: blur(8px);
         }
-        
+
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+
+        .text-emerald-600, .text-emerald-700, .text-emerald-500 {
+            color: var(--link-color) !important;
+        }
+
+        .hover\:text-emerald-600:hover, .hover\:text-emerald-500:hover {
+            color: var(--hover-color) !important;
+        }
+
+        .bg-slate-50, .bg-slate-100 {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .border-slate-100, .border-slate-200 {
+            border-color: var(--border-color) !important;
+        }
+
         /* Premium Buttons */
-        .gradient-bg, button[type="submit"], .btn-premium {
-            background: var(--color-button-bg) !important;
+        .btn-primary {
+            background-color: var(--button-color) !important;
             color: #FFFFFF !important;
-            border-radius: 9999px !important; /* Pill style */
-            font-size: 17px !important; /* 16px - 18px */
-            font-weight: 600 !important;
-            padding: 0.85rem 2.25rem !important;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-            border: none !important;
-            cursor: pointer;
+            font-weight: 600;
+            padding: 0.65rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--button-hover) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 204, 153, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+            color: var(--text-color) !important;
+            border: 1px solid var(--border-color) !important;
+            font-weight: 600;
+            padding: 0.65rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.25s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
         }
-        
-        .gradient-bg:hover, button[type="submit"]:hover, .btn-premium:hover {
-            background: var(--color-button-hover) !important;
-            transform: translateY(-2px) !important;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4) !important;
-        }
-        
-        /* Glass Cards */
-        .glass-card, .bg-white, .rounded-3xl, .rounded-2xl {
-            background-color: rgba(255, 255, 255, 0.04) !important;
-            backdrop-filter: blur(16px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) !important;
-            border-radius: 24px !important;
-            transition: all 0.3s ease !important;
-            color: var(--color-text) !important;
-        }
-        
-        /* Hover card zoom/glow */
-        .hover\:shadow-2xl:hover, .group:hover {
-            transform: translateY(-5px) !important;
-            border-color: var(--color-button-bg) !important;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4) !important;
-        }
-        
-        /* Inputs & forms style */
-        input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
-            background-color: rgba(255, 255, 255, 0.03) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            color: #FFFFFF !important;
-            border-radius: 12px !important;
-            padding: 0.85rem 1.25rem !important;
-            font-size: 17px !important;
-            transition: all 0.3s ease !important;
-            width: 100%;
-        }
-        
-        input:focus, select:focus, textarea:focus {
-            outline: none !important;
-            border-color: var(--color-button-bg) !important;
-            box-shadow: 0 0 0 3px rgba(102, 0, 51, 0.2) !important;
-            background-color: rgba(255, 255, 255, 0.06) !important;
-        }
-        
-        /* Text color semantic overrides to prevent black on black */
-        .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-gray-500, .text-gray-900 {
-            color: rgba(255, 255, 255, 0.7) !important;
-        }
-        
-        .text-white {
-            color: #FFFFFF !important;
-        }
-        
-        .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-slate-800, .bg-slate-900, .bg-gray-100, .bg-gray-50 {
-            background-color: transparent !important;
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15) !important;
+            border-color: var(--primary-color) !important;
         }
 
-        .bg-emerald-50, .bg-emerald-600, .text-emerald-600, .text-emerald-400, .text-emerald-700 {
-            background-color: transparent !important;
-            color: var(--color-button-bg) !important;
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
         }
-        
-        /* Subtle Fade In Slide Up Animation */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        ::-webkit-scrollbar-track {
+            background: var(--body-bg);
         }
-        
-        main {
-            animation: fadeInUp 0.6s ease-out both;
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-color);
         }
     </style>
 </head>
-<body class="bg-slate-50/50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col pt-20">
 
-    <!-- Glassmorphic Navbar (Sticky Header) -->
-    <nav class="glass-nav fixed top-0 w-full z-50 transition-all duration-300 sticky-header">
+    <!-- Glassmorphic Navbar -->
+    <nav class="glass-nav fixed top-0 w-full z-50 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20 items-center">
                 
@@ -182,13 +173,13 @@
                 <div class="flex-shrink-0 flex items-center">
                     <a href="{{ route('home') }}" class="flex items-center gap-2 group">
                         @if(!empty($siteSettings['site_logo']))
-                            <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" class="object-contain" style="width: {{ $siteSettings['logo_width'] ?? '150' }}px;">
+                            <img src="{{ $siteSettings['site_logo'] }}" alt="{{ $siteSettings['site_name'] }}" style="width: {{ $siteSettings['logo_width'] ?? '130' }}px; height: {{ $siteSettings['logo_height'] ?? '32' }}px; object-fit: contain;">
                         @else
                             <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform duration-300">
                                 <i class="fa-solid fa-hotel text-lg"></i>
                             </div>
-                            <span class="text-2xl font-bold tracking-tight text-slate-900 group-hover:text-emerald-600 transition-colors">
-                                {!! str_replace('Bariwala', '<span class="font-light text-emerald-650">Bariwala</span>', e($siteSettings['site_name'] ?? 'Banglar Bariwala')) !!}
+                            <span class="text-2xl font-bold tracking-tight text-white group-hover:text-emerald-400 transition-colors">
+                                {{ explode(' ', $siteSettings['site_name'] ?? 'Banglar Bariwala')[0] }}<span class="font-light text-emerald-400">{{ explode(' ', $siteSettings['site_name'] ?? 'Banglar Bariwala')[1] ?? '' }}</span>
                             </span>
                         @endif
                     </a>
@@ -196,49 +187,51 @@
 
                 <!-- Nav Links (Desktop) -->
                 <div class="hidden md:flex items-center gap-8">
-                    <a href="{{ route('home') }}" class="font-medium text-sm transition-colors {{ request()->routeIs('home') ? 'text-emerald-600' : 'text-slate-600 hover:text-emerald-600' }}">{{ __('Home') }}</a>
-                    <a href="{{ route('properties.browse') }}" class="font-medium text-sm transition-colors {{ request()->routeIs('properties.browse') ? 'text-emerald-600' : 'text-slate-600 hover:text-emerald-600' }}">{{ __('Browse Properties') }}</a>
-                    <a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="font-medium text-sm text-slate-600 hover:text-emerald-600 transition-colors">{{ __('Rentals') }}</a>
-                    <a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="font-medium text-sm text-slate-600 hover:text-emerald-600 transition-colors">{{ __('Buy Property') }}</a>
+                    <a href="{{ route('home') }}" class="font-semibold text-sm transition-colors hover:text-emerald-400 {{ request()->routeIs('home') ? 'text-emerald-400' : 'text-slate-300' }}" data-i18n="nav_home">Home</a>
+                    <a href="{{ route('properties.browse') }}" class="font-semibold text-sm transition-colors hover:text-emerald-400 {{ request()->routeIs('properties.browse') ? 'text-emerald-400' : 'text-slate-300' }}" data-i18n="nav_browse">Browse Properties</a>
+                    <a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="font-semibold text-sm text-slate-300 hover:text-emerald-400 transition-colors" data-i18n="nav_rentals">Rentals</a>
+                    <a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="font-semibold text-sm text-slate-300 hover:text-emerald-400 transition-colors" data-i18n="nav_buy">Buy Property</a>
                 </div>
 
-                <!-- Auth Buttons, Language Switcher & CTAs (Desktop) -->
-                <div class="hidden md:flex items-center gap-4">
-                    <!-- Language Switcher -->
+                <!-- Right Header Actions (Desktop) -->
+                <div class="hidden md:flex items-center gap-6">
+                    
+                    <!-- English/Bengali Language Switcher -->
                     <div class="relative inline-block text-left">
-                        <select onchange="window.location.href=this.value" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
-                            <option value="{{ route('locale.switch', 'en') }}" {{ app()->getLocale() === 'en' ? 'selected' : '' }}>EN</option>
-                            <option value="{{ route('locale.switch', 'bn') }}" {{ app()->getLocale() === 'bn' ? 'selected' : '' }}>BN</option>
+                        <select onchange="switchLanguage(this.value)" class="bg-slate-800/80 border border-slate-700 text-white font-bold text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500 cursor-pointer transition-colors">
+                            <option value="en" {{ session('locale', 'en') === 'en' ? 'selected' : '' }}>🇬🇧 EN</option>
+                            <option value="bn" {{ session('locale', 'en') === 'bn' ? 'selected' : '' }}>🇧🇩 বাংলা</option>
                         </select>
                     </div>
 
                     @auth
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-slate-700 hover:text-emerald-600 font-semibold text-sm px-4 py-2 rounded-xl transition-all border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300">
-                            <i class="fa-solid fa-circle-user text-emerald-600 text-base"></i>
-                            {{ __('Dashboard') }}
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-white hover:text-emerald-400 font-semibold text-sm px-4 py-2 rounded-xl transition-all border border-slate-700 bg-slate-800/60 hover:bg-slate-800">
+                            <i class="fa-solid fa-circle-user text-emerald-400 text-base"></i>
+                            <span data-i18n="nav_dashboard">Dashboard</span>
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" class="text-sm font-medium text-slate-500 hover:text-rose-600 transition-colors">
-                                {{ __('Log Out') }}
+                            <button type="submit" class="text-sm font-semibold text-slate-400 hover:text-rose-450 transition-colors" data-i18n="nav_logout">
+                                Log Out
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="font-medium text-sm text-slate-700 hover:text-emerald-600 transition-colors">{{ __('Login') }}</a>
-                        <a href="{{ route('register') }}" class="gradient-bg text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 transition-all gradient-hover">
-                            {{ __('Register') }}
+                        <a href="{{ route('login') }}" class="font-semibold text-sm text-slate-300 hover:text-emerald-400 transition-colors" data-i18n="nav_login">Login</a>
+                        <a href="{{ route('register') }}" class="btn-primary" data-i18n="nav_register">
+                            Register
                         </a>
                     @endauth
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <div class="md:hidden flex items-center gap-3">
-                    <!-- Language Switcher Mobile -->
-                    <select onchange="window.location.href=this.value" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-2 py-1 focus:outline-none cursor-pointer">
-                        <option value="{{ route('locale.switch', 'en') }}" {{ app()->getLocale() === 'en' ? 'selected' : '' }}>EN</option>
-                        <option value="{{ route('locale.switch', 'bn') }}" {{ app()->getLocale() === 'bn' ? 'selected' : '' }}>BN</option>
+                <div class="md:hidden flex items-center gap-4">
+                    <!-- Language switcher mobile -->
+                    <select onchange="switchLanguage(this.value)" class="bg-slate-800 border border-slate-700 text-white font-bold text-2xs rounded-lg px-2 py-1.5 focus:outline-none">
+                        <option value="en" {{ session('locale', 'en') === 'en' ? 'selected' : '' }}>EN</option>
+                        <option value="bn" {{ session('locale', 'en') === 'bn' ? 'selected' : '' }}>বাংলা</option>
                     </select>
-                    <button id="mobile-menu-btn" class="p-2.5 rounded-xl text-slate-600 hover:text-emerald-600 hover:bg-slate-100/50 transition-all focus:outline-none">
+
+                    <button id="mobile-menu-btn" class="p-2 rounded-xl text-slate-300 hover:text-emerald-400 hover:bg-slate-800/50 transition-all">
                         <i class="fa-solid fa-bars text-xl"></i>
                     </button>
                 </div>
@@ -246,36 +239,36 @@
         </div>
 
         <!-- Mobile Navigation Menu -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white/95 backdrop-blur-xl px-4 pt-4 pb-6 space-y-3 shadow-xl">
-            <a href="{{ route('home') }}" class="block px-4 py-2.5 rounded-xl text-base font-medium {{ request()->routeIs('home') ? 'bg-emerald-50 text-emerald-600' : 'text-slate-600 hover:bg-slate-50 hover:text-emerald-600' }}">{{ __('Home') }}</a>
-            <a href="{{ route('properties.browse') }}" class="block px-4 py-2.5 rounded-xl text-base font-medium {{ request()->routeIs('properties.browse') ? 'bg-emerald-50 text-emerald-600' : 'text-slate-600 hover:bg-slate-50 hover:text-emerald-600' }}">{{ __('Browse Properties') }}</a>
-            <a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="block px-4 py-2.5 rounded-xl text-base font-medium text-slate-600 hover:bg-slate-50 hover:text-emerald-600">{{ __('Rentals') }}</a>
-            <a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="block px-4 py-2.5 rounded-xl text-base font-medium text-slate-600 hover:bg-slate-50 hover:text-emerald-600">{{ __('Buy Property') }}</a>
-            <hr class="border-slate-100 my-2">
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-900/95 backdrop-blur-xl px-4 pt-4 pb-6 space-y-3 shadow-xl">
+            <a href="{{ route('home') }}" class="block px-4 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('home') ? 'bg-slate-850 text-emerald-400' : 'text-slate-300 hover:bg-slate-800/50 hover:text-emerald-400' }}" data-i18n="nav_home">Home</a>
+            <a href="{{ route('properties.browse') }}" class="block px-4 py-2.5 rounded-xl text-base font-semibold {{ request()->routeIs('properties.browse') ? 'bg-slate-850 text-emerald-400' : 'text-slate-300 hover:bg-slate-800/50 hover:text-emerald-400' }}" data-i18n="nav_browse">Browse Properties</a>
+            <a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/50 hover:text-emerald-400" data-i18n="nav_rentals">Rentals</a>
+            <a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="block px-4 py-2.5 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/50 hover:text-emerald-400" data-i18n="nav_buy">Buy Property</a>
+            <hr class="border-slate-800 my-2">
             @auth
-                <a href="{{ route('dashboard') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-semibold border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100">
-                    <i class="fa-solid fa-circle-user text-emerald-600 mr-1.5"></i> {{ __('Dashboard') }}
+                <a href="{{ route('dashboard') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-bold border border-slate-700 text-white bg-slate-800" data-i18n="nav_dashboard">
+                    Dashboard
                 </a>
                 <form method="POST" action="{{ route('logout') }}" class="block">
                     @csrf
-                    <button type="submit" class="w-full text-center px-4 py-2.5 rounded-xl text-base font-semibold text-rose-600 hover:bg-rose-50/50">
-                        {{ __('Log Out') }}
+                    <button type="submit" class="w-full text-center px-4 py-2.5 rounded-xl text-base font-bold text-rose-450 hover:bg-rose-500/10" data-i18n="nav_logout">
+                        Log Out
                     </button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50">{{ __('Login') }}</a>
-                <a href="{{ route('register') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-semibold gradient-bg text-white shadow-md shadow-emerald-500/10">{{ __('Register') }}</a>
+                <a href="{{ route('login') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-semibold text-slate-300 hover:bg-slate-800/50" data-i18n="nav_login">Login</a>
+                <a href="{{ route('register') }}" class="block text-center px-4 py-2.5 rounded-xl text-base font-bold gradient-bg text-white shadow-md shadow-emerald-500/10" data-i18n="nav_register">Register</a>
             @endauth
         </div>
     </nav>
 
     <!-- Main Content Area -->
-    <main class="flex-grow pt-20">
+    <main class="flex-grow">
         @yield('content')
     </main>
 
     <!-- Footer Area -->
-    <footer class="bg-slate-900 text-slate-300 mt-20 pt-16 pb-8 border-t border-slate-800">
+    <footer class="footer-bg text-slate-300 mt-20 pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-12 pb-12 border-b border-slate-800">
                 
@@ -283,57 +276,54 @@
                 <div class="space-y-4">
                     <div class="flex items-center gap-2">
                         @if(!empty($siteSettings['footer_logo']))
-                            <img src="{{ $siteSettings['footer_logo'] }}" alt="Footer Logo" class="h-10 max-w-[200px] object-contain">
-                        @elseif(!empty($siteSettings['site_logo']))
-                            <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" class="h-10 max-w-[200px] object-contain">
+                            <img src="{{ $siteSettings['footer_logo'] }}" alt="Footer Logo" style="width: {{ $siteSettings['logo_width'] ?? '130' }}px; height: {{ $siteSettings['logo_height'] ?? '32' }}px; object-fit: contain;">
                         @else
-                            <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white">
-                                <i class="fa-solid fa-hotel text-lg"></i>
+                            <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
+                                <i class="fa-solid fa-hotel text-sm"></i>
                             </div>
-                            <span class="text-2xl font-bold tracking-tight text-white">
+                            <span class="text-xl font-bold tracking-tight text-white">
                                 {{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }}
                             </span>
                         @endif
                     </div>
-                    <p class="text-slate-400 text-sm leading-relaxed">
-                        {{ $siteSettings['site_tagline'] ?? "Bengal's premium property listing portal. Connecting home seekers with verified hosts and real estate experts across West Bengal." }}
+                    <p class="text-slate-400 text-sm leading-relaxed" data-i18n="footer_text">
+                        {{ \App\Models\Translation::trans('footer_text', 'Bengal\'s premium property listing portal. Connecting home seekers with verified hosts and real estate experts.') }}
                     </p>
                     <div class="flex gap-4 pt-2">
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-colors"><i class="fa-brands fa-facebook-f text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-colors"><i class="fa-brands fa-twitter text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-colors"><i class="fa-brands fa-instagram text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-colors"><i class="fa-brands fa-linkedin-in text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-twitter text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-instagram text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-linkedin-in text-sm"></i></a>
                     </div>
                 </div>
 
                 <!-- Navigation Columns -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Quick Links</h4>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-5" data-i18n="quick_links">Quick Links</h4>
                     <ul class="space-y-3 text-sm">
-                        <li><a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition-colors">Home</a></li>
-                        <li><a href="{{ route('properties.browse') }}" class="text-slate-400 hover:text-white transition-colors">Browse Listings</a></li>
-                        <li><a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="text-slate-400 hover:text-white transition-colors">Rent Properties</a></li>
-                        <li><a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="text-slate-400 hover:text-white transition-colors">Buy Properties</a></li>
+                        <li><a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="nav_home">Home</a></li>
+                        <li><a href="{{ route('properties.browse') }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="nav_browse">Browse Listings</a></li>
+                        <li><a href="{{ route('properties.browse', ['listing_type' => 'rent']) }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="nav_rentals">Rent Properties</a></li>
+                        <li><a href="{{ route('properties.browse', ['listing_type' => 'sale']) }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="nav_buy">Buy Properties</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Seller Program</h4>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-5" data-i18n="seller_program">Seller Program</h4>
                     <ul class="space-y-3 text-sm">
-                        <li><a href="{{ route('register') }}" class="text-slate-400 hover:text-white transition-colors">Register as Seller</a></li>
-                        <li><a href="{{ route('login') }}" class="text-slate-400 hover:text-white transition-colors">Host Login</a></li>
-                        <li><a href="{{ route('properties.browse') }}" class="text-slate-400 hover:text-white transition-colors">Browse Properties</a></li>
-                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">How it Works</a></li>
+                        <li><a href="{{ route('register') }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="register_as_seller">Register as Seller</a></li>
+                        <li><a href="{{ route('login') }}" class="text-slate-400 hover:text-white transition-colors" data-i18n="host_login">Host Login</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors" data-i18n="how_it_works">How it Works</a></li>
                     </ul>
                 </div>
 
-                <!-- Contact & Newsletter -->
+                <!-- Contact Info -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-5">Contact Us</h4>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-5" data-i18n="contact_us">Contact Us</h4>
                     <ul class="space-y-3 text-sm text-slate-400">
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-emerald-400 text-xs w-4"></i> {{ $siteSettings['office_address'] ?? 'Salt Lake Sector V, Kolkata, India' }}</li>
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_phone'] ?? '+91 (33) 4001-5002' }}</li>
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_email'] ?? 'support@banglarbariwala.com' }}</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-emerald-400 text-xs w-4"></i> {{ $siteSettings['office_address'] }}</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_phone'] }}</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_email'] }}</li>
                     </ul>
                 </div>
 
@@ -341,11 +331,10 @@
 
             <!-- Footer Bottom -->
             <div class="flex flex-col sm:flex-row justify-between items-center pt-8 text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} {{ $siteSettings['company_name'] ?? ($siteSettings['site_name'] ?? 'Banglar Bariwala') }}. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} {{ $siteSettings['company_name'] }}. All rights reserved.</p>
                 <div class="flex gap-6 mt-4 sm:mt-0">
-                    <a href="#" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
-                    <a href="#" class="hover:text-slate-300 transition-colors">Terms of Service</a>
-                    <a href="#" class="hover:text-slate-300 transition-colors">Cookie Settings</a>
+                    <a href="#" class="hover:text-slate-350 transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-slate-350 transition-colors">Terms of Service</a>
                 </div>
             </div>
         </div>
@@ -353,25 +342,18 @@
 
     <!-- Toast Notification Widget -->
     @if(session('success') || session('error') || session('warning') || session('status'))
-        <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl transition-all duration-500 transform translate-y-10 opacity-0
-            @if(session('success')) bg-emerald-900/95 border border-emerald-500/20 text-white
-            @elseif(session('error')) bg-rose-950/95 border border-rose-500/20 text-white
-            @elseif(session('warning')) bg-amber-950/95 border border-amber-500/20 text-white
-            @else bg-slate-900/95 border border-slate-700/20 text-white @endif">
-            
+        <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-5 py-4 rounded-xl shadow-2xl transition-all duration-500 transform translate-y-10 opacity-0 bg-slate-900 border border-slate-700 text-white">
             <div class="text-lg">
                 @if(session('success'))
                     <i class="fa-solid fa-circle-check text-emerald-400"></i>
                 @elseif(session('error'))
                     <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
-                @elseif(session('warning'))
-                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
                 @else
                     <i class="fa-solid fa-circle-info text-blue-400"></i>
                 @endif
             </div>
             
-            <p class="text-sm font-medium pr-4">
+            <p class="text-sm font-semibold pr-4">
                 {{ session('success') ?? session('error') ?? session('warning') ?? session('status') }}
             </p>
             
@@ -386,8 +368,6 @@
                 setTimeout(() => {
                     toast.classList.remove('translate-y-10', 'opacity-0');
                 }, 100);
-
-                // Auto dismiss after 5 seconds
                 setTimeout(closeToast, 5000);
             });
 
@@ -403,7 +383,55 @@
         </script>
     @endif
 
+    <!-- Translation catalog for client-side switches -->
     <script>
+        window.translations = {
+            en: @json(\App\Models\Translation::where('locale', 'en')->pluck('value', 'key')),
+            bn: @json(\App\Models\Translation::where('locale', 'bn')->pluck('value', 'key'))
+        };
+        window.currentLocale = "{{ session('locale', 'en') }}";
+
+        function switchLanguage(locale) {
+            fetch(`/set-locale/${locale}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.currentLocale = locale;
+                    document.documentElement.lang = locale;
+                    
+                    // Translate elements
+                    document.querySelectorAll('[data-i18n]').forEach(el => {
+                        const key = el.getAttribute('data-i18n');
+                        if (window.translations[locale] && window.translations[locale][key]) {
+                            el.textContent = window.translations[locale][key];
+                        }
+                    });
+
+                    // Translate placeholders
+                    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                        const key = el.getAttribute('data-i18n-placeholder');
+                        if (window.translations[locale] && window.translations[locale][key]) {
+                            el.setAttribute('placeholder', window.translations[locale][key]);
+                        }
+                    });
+                }
+            })
+            .catch(err => console.error("Language switch error:", err));
+        }
+
+        // Apply translations on load if it is Bengali
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.currentLocale === 'bn') {
+                switchLanguage('bn');
+            }
+        });
+
         // Mobile menu toggle
         const mobileBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
@@ -417,20 +445,7 @@
                 icon.className = 'fa-solid fa-xmark text-xl';
             }
         });
-
-        // Navbar transition on scroll
-        window.addEventListener('scroll', () => {
-            const nav = document.querySelector('.glass-nav');
-            if (window.scrollY > 20) {
-                nav.style.padding = '5px 0';
-                nav.style.backgroundColor = 'rgba(255, 255, 255, 0.85)';
-                nav.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.05)';
-            } else {
-                nav.style.padding = '0';
-                nav.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
-                nav.style.boxShadow = 'none';
-            }
-        });
     </script>
+    @include('components.chatbot')
 </body>
 </html>

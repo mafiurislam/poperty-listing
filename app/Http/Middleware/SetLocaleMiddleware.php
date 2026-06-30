@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetLocaleMiddleware
@@ -17,9 +16,10 @@ class SetLocaleMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (session()->has('locale')) {
-            App::setLocale(session()->get('locale'));
+            app()->setLocale(session('locale'));
         } else {
-            App::setLocale('en');
+            // Default to English if not set
+            app()->setLocale('en');
         }
 
         return $next($request);

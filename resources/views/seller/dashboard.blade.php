@@ -1,6 +1,6 @@
 @extends('layouts.seller')
 
-@section('page_title', 'Seller Dashboard - Banglar Bariwala')
+@section('page_title', 'Seller Dashboard')
 
 @section('content')
 <div class="space-y-8">
@@ -12,25 +12,25 @@
     @endphp
 
     @if($rejectedProperties->count() > 0)
-        <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 shadow-sm space-y-4">
-            <h4 class="text-rose-800 font-bold flex items-center gap-2">
-                <i class="fa-solid fa-triangle-exclamation animate-bounce"></i>
+        <div class="bg-rose-950/80 border border-rose-800 rounded-3xl p-6 shadow-sm space-y-4">
+            <h4 class="text-rose-300 font-bold flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation animate-bounce text-rose-450"></i>
                 Action Required: Property Listing Rejections
             </h4>
             <div class="space-y-3">
                 @foreach($rejectedProperties as $rejected)
-                    <div class="bg-white border border-rose-100 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <span class="font-bold text-slate-800">{{ $rejected->title }}</span>
-                            <p class="text-slate-500 text-xs mt-1">
-                                <span class="font-semibold text-rose-600">Remarks:</span> {{ $rejected->admin_remarks ?? 'Proof of payment was invalid or unreadable.' }}
+                            <span class="font-bold text-white">{{ $rejected->title }}</span>
+                            <p class="text-slate-300 text-xs mt-1">
+                                <span class="font-semibold text-rose-400">Remarks:</span> {{ $rejected->admin_remarks ?? 'Proof of payment was invalid or unreadable.' }}
                             </p>
                         </div>
                         <div class="flex gap-2">
-                            <a href="{{ route('seller.properties.pay', $rejected->id) }}" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all">
+                            <a href="{{ route('seller.properties.pay', $rejected->id) }}" class="btn-primary text-xs py-2">
                                 Update Payment Proof
                             </a>
-                            <a href="{{ route('seller.properties.edit', $rejected->id) }}" class="border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs px-4 py-2 rounded-xl transition-all">
+                            <a href="{{ route('seller.properties.edit', $rejected->id) }}" class="btn-secondary text-xs py-2">
                                 Edit Details
                             </a>
                         </div>
@@ -41,9 +41,9 @@
     @endif
 
     @if(session('success'))
-        <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-3xl p-4 shadow-sm flex items-center gap-3">
-            <i class="fa-solid fa-circle-check text-emerald-650 text-lg"></i>
-            <span class="text-sm font-medium">{{ session('success') }}</span>
+        <div class="p-4 rounded-xl bg-emerald-950 border border-emerald-800 text-emerald-300 text-sm font-medium flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
 
@@ -51,51 +51,51 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
         <!-- Total Listings -->
-        <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex items-center gap-5">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow">
+        <div class="glass-card rounded-3xl p-6 shadow-sm flex items-center gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 text-indigo-400 flex items-center justify-center text-xl shadow">
                 <i class="fa-solid fa-list-check"></i>
             </div>
             <div>
                 <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Listings</p>
-                <h3 class="text-2xl font-bold text-slate-800">{{ $stats['total_listings'] }}</h3>
-                <p class="text-slate-400 text-2xs mt-0.5">{{ $stats['approved_listings'] }} approved listings</p>
+                <h3 class="text-2xl font-bold text-white">{{ $stats['total_listings'] }}</h3>
+                <p class="text-slate-450 text-2xs mt-0.5">{{ $stats['approved_listings'] }} approved listings</p>
             </div>
         </div>
 
         <!-- Pending Approval -->
-        <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex items-center gap-5">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-650 flex items-center justify-center text-xl shadow">
+        <div class="glass-card rounded-3xl p-6 shadow-sm flex items-center gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 text-amber-400 flex items-center justify-center text-xl shadow">
                 <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
             <div>
                 <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Pending Review</p>
-                <h3 class="text-2xl font-bold text-slate-800">{{ $stats['pending_approval'] }}</h3>
-                <p class="text-slate-400 text-2xs mt-0.5">{{ $stats['pending_payment'] }} awaiting payment</p>
+                <h3 class="text-2xl font-bold text-white">{{ $stats['pending_approval'] }}</h3>
+                <p class="text-slate-450 text-2xs mt-0.5">{{ $stats['pending_payment'] }} awaiting payment</p>
             </div>
         </div>
 
         <!-- Total Views -->
-        <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex items-center gap-5">
-            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl shadow">
+        <div class="glass-card rounded-3xl p-6 shadow-sm flex items-center gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 text-sky-400 flex items-center justify-center text-xl shadow">
                 <i class="fa-solid fa-eye"></i>
             </div>
             <div>
                 <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Listing Views</p>
-                <h3 class="text-2xl font-bold text-slate-800">{{ $stats['views'] }}</h3>
-                <p class="text-slate-400 text-2xs mt-0.5">Total organic views</p>
+                <h3 class="text-2xl font-bold text-white">{{ $stats['views'] }}</h3>
+                <p class="text-slate-450 text-2xs mt-0.5">Total organic views</p>
             </div>
         </div>
 
         <!-- Received Leads -->
-        <a href="{{ route('seller.leads.index') }}" class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex items-center gap-5 hover:border-emerald-200 transition-colors">
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl shadow">
-                <i class="fa-solid fa-envelope-open-text text-teal-600"></i>
+        <a href="{{ route('seller.leads.index') }}" class="glass-card rounded-3xl p-6 shadow-sm flex items-center gap-5 hover:border-emerald-500 transition-colors">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 text-teal-400 flex items-center justify-center text-xl shadow">
+                <i class="fa-solid fa-envelope-open-text"></i>
             </div>
             <div>
                 <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Leads Received</p>
-                <h3 class="text-2xl font-bold text-slate-800">{{ $stats['leads_count'] }}</h3>
-                <p class="text-slate-500 font-bold text-2xs mt-0.5 flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 @if($stats['pending_leads'] > 0) animate-pulse @endif"></span>
+                <h3 class="text-2xl font-bold text-white">{{ $stats['leads_count'] }}</h3>
+                <p class="text-emerald-400 font-bold text-2xs mt-0.5 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-450 @if($stats['pending_leads'] > 0) animate-pulse @endif"></span>
                     <span>{{ $stats['pending_leads'] }} new leads</span>
                 </p>
             </div>
@@ -104,11 +104,11 @@
     </div>
 
     <!-- Properties Management Table -->
-    <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-md">
+    <div class="glass-card rounded-3xl p-6 shadow-md">
         
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-            <h3 class="font-bold text-lg text-slate-800">My Listed Properties</h3>
-            <a href="{{ route('seller.properties.create') }}" class="gradient-bg hover:shadow shadow-emerald-500/10 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+            <h3 class="font-bold text-lg text-white">My Listed Properties</h3>
+            <a href="{{ route('seller.properties.create') }}" class="btn-primary py-2 px-4 text-xs">
                 <i class="fa-solid fa-circle-plus"></i> Post Property
             </a>
         </div>
@@ -116,7 +116,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="border-b border-slate-100 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                    <tr class="border-b border-slate-800 text-slate-400 text-xs font-bold uppercase tracking-wider">
                         <th class="pb-3">Property</th>
                         <th class="pb-3 px-3">Price</th>
                         <th class="pb-3 px-3">Type</th>
@@ -125,16 +125,16 @@
                         <th class="pb-3 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tbody class="divide-y divide-slate-800 text-slate-300">
                     @forelse($properties as $property)
-                        <tr class="hover:bg-slate-50/50 transition-colors">
+                        <tr class="hover:bg-slate-900/30 transition-colors">
                             <!-- Title & Image -->
                             <td class="py-3.5 flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-100 shrink-0 shadow-sm">
-                                    <img src="{{ $property->mainImage->image_path ?? ($property->images->first()->image_path ?? 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop') }}" alt="Property main thumbnail" class="w-full h-full object-cover">
+                                <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 shrink-0 shadow-sm">
+                                    <img src="{{ $property->images->first()->image_path ?? 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&fit=crop' }}" alt="Property main thumbnail" class="w-full h-full object-cover">
                                 </div>
                                 <div>
-                                    <a href="{{ route('properties.show', $property->slug) }}" target="_blank" class="font-bold text-slate-800 hover:text-emerald-600 transition-colors line-clamp-1">
+                                    <a href="{{ route('properties.show', $property->slug) }}" target="_blank" class="font-bold text-white hover:text-emerald-400 transition-colors line-clamp-1">
                                         {{ $property->title }}
                                     </a>
                                     <span class="text-[10px] text-slate-400 font-light block mt-0.5">
@@ -144,7 +144,7 @@
                             </td>
 
                             <!-- Price -->
-                            <td class="py-3.5 px-3 font-semibold text-slate-900">
+                            <td class="py-3.5 px-3 font-semibold text-white">
                                 {{ $property->formatted_price }}
                                 @if($property->listing_type === 'rent')
                                     <span class="text-[10px] font-light text-slate-450">/mo</span>
@@ -152,18 +152,18 @@
                             </td>
 
                             <!-- Listing Type -->
-                            <td class="py-3.5 px-3 uppercase text-2xs font-bold text-slate-500">
+                            <td class="py-3.5 px-3 uppercase text-2xs font-bold text-slate-400">
                                 {{ $property->listing_type }}
                             </td>
 
                             <!-- Status -->
                             <td class="py-3.5 px-3">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-2xs font-bold uppercase tracking-wider
-                                    @if($property->status === 'approved') bg-emerald-50 text-emerald-700
-                                    @elseif($property->status === 'pending_payment') bg-amber-50 text-amber-700
-                                    @elseif($property->status === 'payment_submitted') bg-blue-50 text-blue-700
-                                    @elseif($property->status === 'rejected') bg-rose-50 text-rose-700
-                                    @else bg-slate-50 text-slate-500 @endif">
+                                    @if($property->status === 'approved') bg-emerald-950 text-emerald-450 border border-emerald-800
+                                    @elseif($property->status === 'pending_payment') bg-amber-950 text-amber-450 border border-amber-800
+                                    @elseif($property->status === 'payment_submitted') bg-blue-950 text-blue-450 border border-blue-800
+                                    @elseif($property->status === 'rejected') bg-rose-950 text-rose-450 border border-rose-800
+                                    @else bg-slate-900 text-slate-400 @endif">
                                     @if($property->status === 'payment_submitted')
                                         Submitted (Reviewing)
                                     @else
@@ -175,20 +175,20 @@
                             <!-- Views count -->
                             <td class="py-3.5 px-3 text-slate-400 font-light">
                                 <i class="fa-solid fa-eye text-2xs mr-0.5"></i>
-                                <span class="font-bold text-slate-700">{{ $property->views_count }}</span>
+                                <span class="font-bold text-white">{{ $property->views_count }}</span>
                             </td>
 
                             <!-- Actions -->
                             <td class="py-3.5 text-right shrink-0">
                                 <div class="flex justify-end gap-3.5">
                                     @if($property->status === 'pending_payment' || $property->status === 'rejected')
-                                        <a href="{{ route('seller.properties.pay', $property->id) }}" class="text-amber-600 hover:text-amber-700 font-bold text-xs flex items-center gap-0.5">
+                                        <a href="{{ route('seller.properties.pay', $property->id) }}" class="text-amber-400 hover:text-amber-500 font-bold text-xs flex items-center gap-0.5">
                                             <i class="fa-solid fa-qrcode"></i> Pay & Publish
                                         </a>
                                     @endif
 
                                     <!-- Edit -->
-                                    <a href="{{ route('seller.properties.edit', $property->id) }}" class="text-emerald-600 hover:text-emerald-700 font-semibold text-xs flex items-center gap-0.5">
+                                    <a href="{{ route('seller.properties.edit', $property->id) }}" class="text-emerald-400 hover:text-emerald-500 font-semibold text-xs flex items-center gap-0.5">
                                         <i class="fa-solid fa-pen"></i> Edit
                                     </a>
 
@@ -196,7 +196,7 @@
                                     <form action="{{ route('seller.properties.destroy', $property->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this listing?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-rose-600 hover:text-rose-700 font-semibold text-xs flex items-center gap-0.5">
+                                        <button type="submit" class="text-rose-400 hover:text-rose-500 font-semibold text-xs flex items-center gap-0.5">
                                             <i class="fa-solid fa-trash-can"></i> Delete
                                         </button>
                                     </form>
@@ -205,9 +205,9 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400 font-light">
+                            <td colspan="6" class="py-8 text-center text-slate-450 font-light">
                                 No properties listed yet. 
-                                <a href="{{ route('seller.properties.create') }}" class="text-emerald-600 font-semibold underline">Post your first listing</a>
+                                <a href="{{ route('seller.properties.create') }}" class="text-emerald-400 font-semibold underline">Post your first listing</a>
                             </td>
                         </tr>
                     @endforelse

@@ -7,6 +7,11 @@ use App\Models\Category;
 use App\Models\Property;
 use App\Models\SellerProfile;
 use App\Models\Setting;
+use App\Models\Translation;
+use App\Models\ChatbotConversation;
+use App\Models\ChatbotMessage;
+use App\Models\KnowledgeBase;
+use App\Jobs\ReindexKnowledgeBaseJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -63,103 +68,84 @@ class AdminController extends Controller
         return redirect()->route('admin.dashboard')->with('success', "Property '{$property->title}' has been successfully {$statusText}.");
     }
 
-    public function updateQrCode(Request $request)
-    {
-        $request->validate([
-            'payment_qr_code' => 'required|image|mimes:jpeg,png,jpg|max:3072',
-        ]);
-
-        if ($request->hasFile('payment_qr_code')) {
-            $file = $request->file('payment_qr_code');
-            $filename = 'qr_code_' . time() . '.' . $file->getClientOriginalExtension();
-            $path = $file->storeAs('settings', $filename, 'public');
-            
-            Setting::set('payment_qr_code', '/storage/' . $path);
-        }
-
-        return back()->with('success', 'Payment QR Code updated successfully!');
-    }
-
     public function settings()
     {
-        $settings = [
-            'site_name' => Setting::get('site_name', 'Banglar Bariwala'),
-            'site_tagline' => Setting::get('site_tagline', "Bengal's Premium Property Listing Portal"),
-            'primary_color' => Setting::get('primary_color', '#059669'),
-            'secondary_color' => Setting::get('secondary_color', '#10b981'),
-            'company_name' => Setting::get('company_name', 'Banglar Bariwala'),
-            'contact_phone' => Setting::get('contact_phone', '+91 (33) 4001-5002'),
-            'whatsapp_number' => Setting::get('whatsapp_number', '+919876543210'),
-            'contact_email' => Setting::get('contact_email', 'support@banglarbariwala.com'),
-            'office_address' => Setting::get('office_address', 'Salt Lake Sector V, Kolkata, India'),
-            'site_logo' => Setting::get('site_logo'),
-            'site_favicon' => Setting::get('site_favicon'),
-            'homepage_banner' => Setting::get('homepage_banner'),
-            'footer_logo' => Setting::get('footer_logo'),
-            
-            'logo_width' => Setting::get('logo_width', '150'),
-            'theme_header_bg' => Setting::get('theme_header_bg', '#000000'),
-            'theme_body_bg' => Setting::get('theme_body_bg', '#000000'),
-            'theme_footer_bg' => Setting::get('theme_footer_bg', '#000000'),
-            'theme_text_color' => Setting::get('theme_text_color', '#FFFFFF'),
-            'theme_button_bg' => Setting::get('theme_button_bg', '#660033'),
-            'theme_button_hover' => Setting::get('theme_button_hover', '#7A003D'),
-            'theme_link_color' => Setting::get('theme_link_color', '#FFFFFF'),
-        ];
+        $settings = Setting::pluck('value', 'key')->all();
+        
+        // Load translations grouped by key
+        $dbTranslations = Translation::all();
+        $translations = [];
+        foreach ($dbTranslations as $trans) {
+            $translations[$trans->key][$trans->locale] = $trans->value;
+        }
 
-        return view('admin.settings', compact('settings'));
+        // Get list of unique translation keys
+        $translationKeys = Translation::distinct()->pluck('key')->all();
+        if (empty($translationKeys)) {
+            // Safe fallback if not seeded
+            $translationKeys = [
+                'nav_home', 'nav_browse', 'nav_rentals', 'nav_buy', 'nav_dashboard', 'nav_logout',
+                'nav_login', 'nav_register', 'hero_title', 'hero_subtitle', 'search_keyword_placeholder',
+                'search_type_rent', 'search_type_buy', 'search_btn', 'featured_title', 'featured_subtitle',
+                'latest_title', 'latest_subtitle', 'footer_text', 'contact_us', 'quick_links',
+                'seller_program', 'how_it_works', 'register_as_seller', 'host_login', 'price', 'area',
+                'bedrooms', 'bathrooms', 'parking', 'view_details', 'enquiry_title', 'enquiry_name',
+                'enquiry_email', 'enquiry_phone', 'enquiry_message', 'enquiry_submit'
+            ];
+        }
+
+        return view('admin.settings', compact('settings', 'translations', 'translationKeys'));
     }
 
     public function updateSettings(Request $request)
     {
-        $request->validate([
-            'site_name' => 'required|string|max:255',
-            'site_tagline' => 'required|string|max:255',
-            'primary_color' => 'required|string|size:7|starts_with:#',
-            'secondary_color' => 'required|string|size:7|starts_with:#',
-            'company_name' => 'required|string|max:255',
-            'contact_phone' => 'required|string|max:20',
-            'whatsapp_number' => 'required|string|max:20',
-            'contact_email' => 'required|email|max:255',
-            'office_address' => 'required|string|max:500',
-            'site_logo' => 'nullable|image|mimes:png,jpg,jpeg,svg,gif|max:2048',
-            'site_favicon' => 'nullable|image|mimes:png,jpg,jpeg,ico|max:1024',
-            'homepage_banner' => 'nullable|image|mimes:png,jpg,jpeg|max:4096',
-            'footer_logo' => 'nullable|image|mimes:png,jpg,jpeg,svg,gif|max:2048',
-            
-            'logo_width' => 'required|integer|between:50,400',
-            'theme_header_bg' => 'required|string|size:7|starts_with:#',
-            'theme_body_bg' => 'required|string|size:7|starts_with:#',
-            'theme_footer_bg' => 'required|string|size:7|starts_with:#',
-            'theme_text_color' => 'required|string|size:7|starts_with:#',
-            'theme_button_bg' => 'required|string|size:7|starts_with:#',
-            'theme_button_hover' => 'required|string|size:7|starts_with:#',
-            'theme_link_color' => 'required|string|size:7|starts_with:#',
-        ]);
-
-        $settings = $request->only([
-            'site_name', 'site_tagline', 'primary_color', 'secondary_color',
+        // 1. Text & Config validations
+        $fields = [
+            'site_name', 'site_tagline', 'site_font', 'logo_width', 'logo_height',
             'company_name', 'contact_phone', 'whatsapp_number', 'contact_email', 'office_address',
-            'logo_width', 'theme_header_bg', 'theme_body_bg', 'theme_footer_bg',
-            'theme_text_color', 'theme_button_bg', 'theme_button_hover', 'theme_link_color'
-        ]);
+            'header_bg_color', 'footer_bg_color', 'body_bg_color', 'primary_color', 'secondary_color',
+            'button_color', 'button_hover_color', 'link_color', 'hover_color', 'card_bg_color',
+            'border_color', 'text_color'
+        ];
 
-        foreach ($settings as $key => $value) {
-            Setting::set($key, $value);
-        }
-
-        // Handle File Uploads
-        $files = ['site_logo', 'site_favicon', 'homepage_banner', 'footer_logo'];
-        foreach ($files as $fileKey) {
-            if ($request->hasFile($fileKey)) {
-                $file = $request->file($fileKey);
-                $filename = $fileKey . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('branding', $filename, 'public');
-                Setting::set($fileKey, '/storage/' . $path);
+        foreach ($fields as $field) {
+            if ($request->has($field)) {
+                Setting::set($field, $request->input($field));
             }
         }
 
-        return back()->with('success', 'Website settings and branding updated successfully!');
+        // 2. File uploads handler
+        $fileFields = ['site_logo', 'site_favicon', 'homepage_banner', 'footer_logo', 'payment_qr_code'];
+        foreach ($fileFields as $fileField) {
+            if ($request->hasFile($fileField)) {
+                $file = $request->file($fileField);
+                $filename = $fileField . '_' . time() . '.' . $file->getClientOriginalExtension();
+                
+                // Store in public disk under branding/
+                $path = $file->storeAs('branding', $filename, 'public');
+                Setting::set($fileField, '/storage/' . $path);
+            }
+        }
+
+        return back()->with('success', 'Website settings updated successfully!');
+    }
+
+    public function updateTranslations(Request $request)
+    {
+        $request->validate([
+            'translations' => 'required|array',
+        ]);
+
+        foreach ($request->input('translations', []) as $key => $values) {
+            foreach ($values as $locale => $value) {
+                Translation::updateOrCreate(
+                    ['key' => $key, 'locale' => $locale],
+                    ['value' => $value]
+                );
+            }
+        }
+
+        return back()->with('success', 'Website translations updated successfully!');
     }
 
     // Category CRUD
@@ -228,5 +214,123 @@ class AdminController extends Controller
 
         $category->delete();
         return back()->with('success', 'Category deleted successfully!');
+    }
+
+    public function chatbotSettings()
+    {
+        $settings = Setting::pluck('value', 'key')->all();
+        $knowledgeBase = KnowledgeBase::latest()->get();
+        $conversations = ChatbotConversation::with(['user', 'messages'])
+            ->withCount('messages')
+            ->latest()
+            ->get();
+
+        return view('admin.chatbot', compact('settings', 'knowledgeBase', 'conversations'));
+    }
+
+    public function updateChatbotSettings(Request $request)
+    {
+        $fields = [
+            'chatbot_enabled', 'chatbot_name', 'chatbot_welcome_message_en', 'chatbot_welcome_message_bn',
+            'chatbot_fallback_message_en', 'chatbot_fallback_message_bn', 'chatbot_suggested_questions',
+            'chatbot_ai_provider', 'chatbot_api_key', 'chatbot_ai_model', 'chatbot_logging_enabled',
+            'chatbot_temperature', 'chatbot_max_tokens', 'business_hours'
+        ];
+
+        foreach ($fields as $field) {
+            if ($request->has($field)) {
+                Setting::set($field, $request->input($field));
+            } else {
+                // Handle checkbox toggles not sent in POST
+                if (in_array($field, ['chatbot_enabled', 'chatbot_logging_enabled'])) {
+                    Setting::set($field, '0');
+                }
+            }
+        }
+
+        if ($request->hasFile('chatbot_avatar')) {
+            $file = $request->file('chatbot_avatar');
+            $filename = 'chatbot_avatar_' . time() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('branding', $filename, 'public');
+            Setting::set('chatbot_avatar', '/storage/' . $path);
+        }
+
+        return back()->with('success', 'Chatbot settings updated successfully!');
+    }
+
+    public function reindex()
+    {
+        ReindexKnowledgeBaseJob::dispatch();
+        
+        // Clear Search Cache to ensure fresh indices are queried
+        cache()->flush();
+
+        return back()->with('success', 'Knowledge base reindexing background job has been dispatched successfully! Your search cache was cleared.');
+    }
+
+    public function knowledgeBaseStore(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string'
+        ]);
+
+        KnowledgeBase::create([
+            'title' => $request->title,
+            'content' => $request->content
+        ]);
+
+        return back()->with('success', 'Knowledge base document added successfully!');
+    }
+
+    public function knowledgeBaseDelete(KnowledgeBase $knowledge)
+    {
+        $knowledge->delete();
+        return back()->with('success', 'Knowledge base document deleted successfully!');
+    }
+
+    public function exportChat(ChatbotConversation $conversation)
+    {
+        $conversation->load('messages');
+        
+        $fileName = 'chat_transcript_' . $conversation->id . '_' . date('Y-m-d') . '.txt';
+        
+        $headers = [
+            'Content-Type' => 'text/plain',
+            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
+        ];
+
+        $content = "Chat Transcript - ID: {$conversation->id}\n";
+        $content .= "Date: " . $conversation->created_at->toDayDateTimeString() . "\n";
+        $content .= "User: " . ($conversation->user ? $conversation->user->name . " ({$conversation->user->email})" : 'Guest') . "\n";
+        $content .= "--------------------------------------------------\n\n";
+
+        foreach ($conversation->messages as $msg) {
+            $sender = $msg->sender === 'user' ? 'USER' : 'BOT';
+            $content .= "[{$msg->created_at->format('H:i:s')}] {$sender}: {$msg->message}\n\n";
+        }
+
+        return response($content, 200, $headers);
+    }
+
+    public function deleteChat(ChatbotConversation $conversation)
+    {
+        $conversation->delete();
+        return back()->with('success', 'Chat conversation logs deleted successfully!');
+    }
+
+    public function testAIConnection()
+    {
+        $openAIService = app(\App\Services\OpenAIService::class);
+        
+        $response = $openAIService->generateResponse("Hello", "This is a diagnostic connection test. Respond with a short greeting message.");
+        
+        $fallback = Setting::get('chatbot_fallback_message_en') ?: 'I am sorry, but I am currently experiencing connection difficulties.';
+        
+        if ($response === $fallback) {
+            return back()->with('error', 'AI Connection Test Failed! The API service returned the fallback response. Please verify your API keys, model names, and log files.');
+        }
+        
+        return back()->with('success', 'AI Connection Test Successful! Response: ' . $response);
     }
 }

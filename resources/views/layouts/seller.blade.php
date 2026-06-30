@@ -6,86 +6,136 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Seller Dashboard - {{ $siteSettings['site_name'] ?? 'Banglar Bariwala' }}</title>
+
+    <!-- Google Fonts Dynamic Loader -->
+    <link class="preconnect" href="https://fonts.googleapis.com">
+    <link class="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    @if(($siteSettings['site_font'] ?? 'Inter') === 'Poppins')
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @elseif(($siteSettings['site_font'] ?? 'Inter') === 'Manrope')
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @else
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @endif
+
+    <!-- Favicon -->
     @if(!empty($siteSettings['site_favicon']))
-        <link rel="icon" type="image/x-icon" href="{{ $siteSettings['site_favicon'] }}">
+        <link rel="icon" type="image/*" href="{{ $siteSettings['site_favicon'] }}">
     @else
         <link rel="icon" type="image/x-icon" href="/favicon.ico">
     @endif
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link class="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- Dynamic Theme System -->
     <style>
         :root {
-            --color-header-bg: {{ $siteSettings['theme_header_bg'] ?? '#000000' }};
-            --color-body-bg: {{ $siteSettings['theme_body_bg'] ?? '#000000' }};
-            --color-footer-bg: {{ $siteSettings['theme_footer_bg'] ?? '#000000' }};
-            --color-text: {{ $siteSettings['theme_text_color'] ?? '#FFFFFF' }};
-            --color-button-bg: {{ $siteSettings['theme_button_bg'] ?? '#660033' }};
-            --color-button-hover: {{ $siteSettings['theme_button_hover'] ?? '#7A003D' }};
+            --header-bg: {{ $siteSettings['header_bg_color'] ?? '#003333' }};
+            --footer-bg: {{ $siteSettings['footer_bg_color'] ?? '#003333' }};
+            --body-bg: {{ $siteSettings['body_bg_color'] ?? '#004d4d' }};
+            --primary-color: {{ $siteSettings['primary_color'] ?? '#00cc99' }};
+            --secondary-color: {{ $siteSettings['secondary_color'] ?? '#00b386' }};
+            --button-color: {{ $siteSettings['button_color'] ?? '#00cc99' }};
+            --button-hover: {{ $siteSettings['button_hover_color'] ?? '#00b386' }};
+            --link-color: {{ $siteSettings['link_color'] ?? '#00cc99' }};
+            --hover-color: {{ $siteSettings['hover_color'] ?? '#00b386' }};
+            --card-bg: {{ $siteSettings['card_bg_color'] ?? '#006666' }};
+            --border-color: {{ $siteSettings['border_color'] ?? '#008080' }};
+            --text-color: {{ $siteSettings['text_color'] ?? '#FFFFFF' }};
+            --font-family: '{{ $siteSettings['site_font'] ?? 'Inter' }}', sans-serif;
         }
+
         body {
-            font-family: 'Poppins', sans-serif !important;
-            background-color: var(--color-body-bg) !important;
-            color: var(--color-text) !important;
+            font-family: var(--font-family) !important;
+            background-color: var(--body-bg) !important;
+            color: var(--text-color) !important;
         }
-        .gradient-bg, button[type="submit"] {
-            background: var(--color-button-bg) !important;
+
+        .glass-card {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+
+        .text-emerald-600, .text-emerald-700, .text-emerald-500 {
+            color: var(--link-color) !important;
+        }
+
+        .hover\:text-emerald-600:hover {
+            color: var(--hover-color) !important;
+        }
+
+        .bg-slate-50, .bg-slate-100 {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .border-slate-100, .border-slate-200 {
+            border-color: var(--border-color) !important;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--button-color) !important;
             color: #FFFFFF !important;
-            transition: all 0.3s ease !important;
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
-        .gradient-bg:hover, button[type="submit"]:hover {
-            background: var(--color-button-hover) !important;
+
+        .btn-primary:hover {
+            background-color: var(--button-hover) !important;
+            transform: translateY(-1px);
         }
-        /* Custom overrides to match dynamic colors */
-        .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400 {
-            color: rgba(255, 255, 255, 0.7) !important;
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            color: var(--text-color) !important;
+            border: 1px solid var(--border-color) !important;
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
         }
-        .text-white {
-            color: #FFFFFF !important;
-        }
-        header {
-            background-color: var(--color-header-bg) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-        }
-        aside {
-            background-color: #0b0b0b !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-        }
-        .bg-white, .rounded-3xl, .rounded-2xl {
-            background-color: rgba(255, 255, 255, 0.04) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            color: var(--color-text) !important;
-        }
-        input, select, textarea {
-            background-color: rgba(255, 255, 255, 0.03) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            color: #FFFFFF !important;
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.12) !important;
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+<body class="antialiased min-h-screen flex flex-col md:flex-row">
 
     <!-- Sidebar -->
     <aside class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800">
         <!-- Logo -->
         <div class="h-20 flex items-center px-6 border-b border-slate-800 gap-2">
-            @if(!empty($siteSettings['site_logo']))
-                <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" class="h-8 max-w-[180px] object-contain">
-            @else
-                <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
-                    <i class="fa-solid fa-hotel text-sm"></i>
-                </div>
-                <span class="text-lg font-bold tracking-tight text-white">
-                    Host<span class="text-emerald-400 font-light">Panel</span>
-                </span>
-            @endif
+            <a href="{{ route('seller.dashboard') }}" class="flex items-center gap-2 group">
+                @if(!empty($siteSettings['site_logo']))
+                    <img src="{{ $siteSettings['site_logo'] }}" alt="Logo" style="width: {{ $siteSettings['logo_width'] ?? '130' }}px; height: {{ $siteSettings['logo_height'] ?? '32' }}px; object-fit: contain;">
+                @else
+                    <div class="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center text-white">
+                        <i class="fa-solid fa-hotel text-sm"></i>
+                    </div>
+                    <span class="text-base font-bold tracking-tight text-white">
+                        Host<span class="text-emerald-400 font-light">Panel</span>
+                    </span>
+                @endif
+            </a>
         </div>
 
         <!-- Navigation Links -->
@@ -97,7 +147,13 @@
             
             <a href="{{ route('seller.profile') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('seller.profile') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                 <i class="fa-solid fa-id-card w-5 text-center"></i>
-                <span>Profile Settings</span>
+                <span>Profile &amp; KYC</span>
+                @php
+                    $profile = Auth::user()->sellerProfile;
+                @endphp
+                @if(!$profile || $profile->kyc_status !== 'approved')
+                    <span class="ml-auto w-2.5 h-2.5 rounded-full bg-amber-500" title="KYC Incomplete"></span>
+                @endif
             </a>
 
             <a href="{{ route('seller.properties.create') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('seller.properties.create') ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
@@ -109,7 +165,6 @@
                 <i class="fa-solid fa-envelope-open-text w-5 text-center"></i>
                 <span>Property Leads</span>
                 @php
-                    $profile = Auth::user()->sellerProfile;
                     $profileId = $profile->id ?? 0;
                     $pendingLeads = \App\Models\Enquiry::whereHas('property', function($q) use ($profileId) {
                         $q->where('seller_profile_id', $profileId);
@@ -149,38 +204,24 @@
     <!-- Main Content Panel -->
     <div class="flex-grow flex flex-col min-h-screen">
         <!-- Top Nav -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-6 md:px-8">
-            <h2 class="font-bold text-xl text-slate-800">@yield('page_title', 'Overview')</h2>
+        <header class="h-20 bg-slate-900 border-b border-slate-850 flex items-center justify-between px-6 md:px-8">
+            <h2 class="font-bold text-xl text-white">@yield('page_title', 'Overview')</h2>
             
             <div class="flex items-center gap-4">
-                <span class="text-xs text-slate-400 font-light bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
-                    Role: <strong class="text-slate-700 uppercase font-semibold">Seller</strong>
-                </span>
+                @if($profile && $profile->membership_status === 'approved')
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500 text-white shadow shadow-amber-500/10 px-3 py-1.5 rounded-full flex items-center gap-1.5 animate-pulse">
+                        <i class="fa-solid fa-crown"></i> Premium Host
+                    </span>
+                @else
+                    <a href="{{ route('seller.profile') }}" class="text-[10px] font-bold uppercase tracking-wider border border-slate-700 hover:border-amber-400 text-slate-400 hover:text-amber-500 px-3 py-1.5 rounded-full flex items-center gap-1 transition-all">
+                        Upgrade to Premium
+                    </a>
+                @endif
             </div>
         </header>
 
         <!-- Content Body -->
         <main class="flex-grow p-6 md:p-8">
-            <!-- Messages / Toasts -->
-            @if(session('success'))
-                <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2 animate-fade-in">
-                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
-            @if(session('warning'))
-                <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-250 text-amber-800 text-sm font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
-                    <span>{{ session('warning') }}</span>
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
-                    <span>{{ session('error') }}</span>
-                </div>
-            @endif
-
             @yield('content')
         </main>
     </div>

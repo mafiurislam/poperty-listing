@@ -8,6 +8,8 @@ use App\Models\SellerProfile;
 use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Models\Setting;
+use App\Models\Translation;
+use App\Models\KnowledgeBase;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -238,24 +240,108 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 4. Seed settings (Demo QR Code & Branding/Contact settings)
+        // 4. Seed settings (UPI QR Code and branding)
         Setting::set('payment_qr_code', 'https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg');
         Setting::set('site_name', 'Banglar Bariwala');
-        Setting::set('site_tagline', "Bengal's Premium Property Listing Portal");
-        Setting::set('primary_color', '#059669');
-        Setting::set('secondary_color', '#10b981');
-        Setting::set('company_name', 'Banglar Bariwala');
+        Setting::set('site_tagline', 'Bengal\'s Premium Property Listing Portal');
+        Setting::set('site_font', 'Inter');
+        Setting::set('logo_width', '130');
+        Setting::set('logo_height', '32');
+        Setting::set('header_bg_color', '#003333');
+        Setting::set('footer_bg_color', '#003333');
+        Setting::set('body_bg_color', '#004d4d');
+        Setting::set('primary_color', '#00cc99');
+        Setting::set('secondary_color', '#00b386');
+        Setting::set('button_color', '#00cc99');
+        Setting::set('button_hover_color', '#00b386');
+        Setting::set('link_color', '#00cc99');
+        Setting::set('hover_color', '#00b386');
+        Setting::set('card_bg_color', '#006666');
+        Setting::set('border_color', '#008080');
+        Setting::set('text_color', '#FFFFFF');
+        Setting::set('company_name', 'Banglar Bariwala Group');
         Setting::set('contact_phone', '+91 (33) 4001-5002');
         Setting::set('whatsapp_number', '+919876543210');
         Setting::set('contact_email', 'support@banglarbariwala.com');
         Setting::set('office_address', 'Salt Lake Sector V, Kolkata, India');
-        Setting::set('theme_header_bg', '#000000');
-        Setting::set('theme_body_bg', '#000000');
-        Setting::set('theme_footer_bg', '#000000');
-        Setting::set('theme_text_color', '#FFFFFF');
-        Setting::set('theme_button_bg', '#660033');
-        Setting::set('theme_button_hover', '#7A003D');
-        Setting::set('theme_link_color', '#FFFFFF');
-        Setting::set('logo_width', '150');
+
+        // 5. Seed translations
+        $translations = [
+            'nav_home' => ['en' => 'Home', 'bn' => 'হোম'],
+            'nav_browse' => ['en' => 'Browse Properties', 'bn' => 'প্রপার্টি খুঁজুন'],
+            'nav_rentals' => ['en' => 'Rentals', 'bn' => 'ভাড়া বাড়ি'],
+            'nav_buy' => ['en' => 'Buy Property', 'bn' => 'ক্রয় করুন'],
+            'nav_dashboard' => ['en' => 'Dashboard', 'bn' => 'ড্যাশবোর্ড'],
+            'nav_logout' => ['en' => 'Log Out', 'bn' => 'লগ আউট'],
+            'nav_login' => ['en' => 'Login', 'bn' => 'লগইন'],
+            'nav_register' => ['en' => 'Register', 'bn' => 'রেজিস্ট্রেশন'],
+            'hero_title' => ['en' => 'Find Your Dream Home in Bengal', 'bn' => 'বাংলায় আপনার স্বপ্নের ঠিকানা খুঁজুন'],
+            'hero_subtitle' => ['en' => 'Connecting you with verified landlords and premium properties.', 'bn' => 'ভেরিফাইড বাড়িওয়ালা এবং প্রিমিয়াম প্রপার্টির নির্ভরযোগ্য মাধ্যম।'],
+            'search_keyword_placeholder' => ['en' => 'Search by city, locality, title...', 'bn' => 'শহর, এলাকা বা নাম দিয়ে খুঁজুন...'],
+            'search_type_rent' => ['en' => 'Rent', 'bn' => 'ভাড়া'],
+            'search_type_buy' => ['en' => 'Buy', 'bn' => 'ক্রয়'],
+            'search_btn' => ['en' => 'Search', 'bn' => 'খুঁজুন'],
+            'featured_title' => ['en' => 'Featured Properties', 'bn' => 'বিশেষ প্রপার্টি সমূহ'],
+            'featured_subtitle' => ['en' => 'Premium handpicked listings from top verified sellers', 'bn' => 'সেরা ভেরিহাইড বিক্রেতাদের প্রিমিয়াম প্রপার্টি সমূহ'],
+            'latest_title' => ['en' => 'Latest Listings', 'bn' => 'নতুন প্রপার্টি সমূহ'],
+            'latest_subtitle' => ['en' => 'Freshly listed homes and commercial spaces', 'bn' => 'নতুন যুক্ত হওয়া বাড়ি এবং বাণিজ্যিক স্পেস সমূহ'],
+            'footer_text' => ['en' => 'Bengal\'s premium property listing portal. Connecting home seekers with verified hosts and real estate experts.', 'bn' => 'বাংলার প্রিমিয়াম প্রপার্টি লিস্টিং পোর্টাল। ভেরিহাইড বাড়িওয়ালাদের সাথে প্রপার্টি সন্ধানকারীদের সংযোগস্থল।'],
+            'contact_us' => ['en' => 'Contact Us', 'bn' => 'যোগাযোগ করুন'],
+            'quick_links' => ['en' => 'Quick Links', 'bn' => 'প্রয়োজনীয় লিঙ্ক'],
+            'seller_program' => ['en' => 'Seller Program', 'bn' => 'বিক্রেতা প্রোগ্রাম'],
+            'how_it_works' => ['en' => 'How it Works', 'bn' => 'যেভাবে কাজ করে'],
+            'register_as_seller' => ['en' => 'Register as Seller', 'bn' => 'সেলার হিসেবে রেজিস্ট্রেশন করুন'],
+            'host_login' => ['en' => 'Host Login', 'bn' => 'হোস্ট লগইন'],
+            'price' => ['en' => 'Price', 'bn' => 'মূল্য'],
+            'area' => ['en' => 'Area', 'bn' => 'এলাকা'],
+            'bedrooms' => ['en' => 'Bedrooms', 'bn' => 'শোবার ঘর'],
+            'bathrooms' => ['en' => 'Bathrooms', 'bn' => 'বাথরুম'],
+            'parking' => ['en' => 'Parking', 'bn' => 'পার্কিং'],
+            'view_details' => ['en' => 'View Details', 'bn' => 'বিস্তারিত দেখুন'],
+            'enquiry_title' => ['en' => 'Contact Seller', 'bn' => 'বিক্রেতার সাথে যোগাযোগ করুন'],
+            'enquiry_name' => ['en' => 'Your Name', 'bn' => 'আপনার নাম'],
+            'enquiry_email' => ['en' => 'Your Email', 'bn' => 'আপনার ইমেল'],
+            'enquiry_phone' => ['en' => 'Phone Number', 'bn' => 'ফোন নম্বর'],
+            'enquiry_message' => ['en' => 'Message', 'bn' => 'বার্তা'],
+            'enquiry_submit' => ['en' => 'Send Enquiry', 'bn' => 'অনুসন্ধান পাঠান']
+        ];
+
+        foreach ($translations as $key => $values) {
+            foreach ($values as $locale => $val) {
+                Translation::create([
+                    'key' => $key,
+                    'locale' => $locale,
+                    'value' => $val
+                ]);
+            }
+        }
+
+        // Seed chatbot settings
+        Setting::set('chatbot_enabled', '1');
+        Setting::set('chatbot_name', 'Bariwala AI');
+        Setting::set('chatbot_welcome_message_en', 'Hello! How can I assist you with West Bengal properties today?');
+        Setting::set('chatbot_welcome_message_bn', 'হ্যালো! আজ আপনাকে কীভাবে সাহায্য করতে পারি?');
+        Setting::set('chatbot_fallback_message_en', 'I am sorry, but I am currently experiencing connection difficulties. Please try again or call our support office.');
+        Setting::set('chatbot_fallback_message_bn', 'আমি দুঃখিত, আমার সংযোগে সমস্যা হচ্ছে। অনুগ্রহ করে একটু পর চেষ্টা করুন বা সরাসরি আমাদের অফিসে যোগাযোগ করুন।');
+        Setting::set('chatbot_suggested_questions', 'Show me 2 BHK flats, Under 30 Lakhs, Kolkata, Listing fee FAQ');
+        Setting::set('chatbot_ai_provider', 'gemini');
+        Setting::set('chatbot_ai_model', 'gemini-2.5-flash-lite');
+        Setting::set('chatbot_logging_enabled', '1');
+
+        // Seed custom FAQs in knowledge base
+        KnowledgeBase::create([
+            'title' => 'Property Listing Fee',
+            'content' => 'The property listing fee is ₹1,000 per property. To publish your property, scan the UPI QR code on the payment page, upload a screenshot of your transaction, and submit. The Super Admin will review and approve it.'
+        ]);
+
+        KnowledgeBase::create([
+            'title' => 'Verification Time',
+            'content' => 'Property verification and payment screenshot audit typically takes between 1 to 2 hours during business hours (9 AM - 6 PM). Once approved, your listing goes live immediately.'
+        ]);
+
+        KnowledgeBase::create([
+            'title' => 'How to register as seller',
+            'content' => 'To register as a seller, click on "Register" in the top right menu of the header. Complete the signup form. All new registrations automatically create a Seller Profile.'
+        ]);
     }
 }

@@ -34,10 +34,20 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     Route::get('/properties/{property}/inspect', [AdminController::class, 'showProperty'])->name('properties.inspect');
     Route::post('/properties/{property}/verify', [AdminController::class, 'verifyProperty'])->name('properties.verify');
     
-    // Manage Settings (like QR Code)
-    Route::post('/settings/qr-code', [AdminController::class, 'updateQrCode'])->name('settings.qr-code');
+    // Manage Settings & Translations
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/settings/translations', [AdminController::class, 'updateTranslations'])->name('settings.translations');
+    
+    // AI Chatbot Admin Controls
+    Route::get('/chatbot', [AdminController::class, 'chatbotSettings'])->name('settings.chatbot');
+    Route::post('/chatbot', [AdminController::class, 'updateChatbotSettings'])->name('settings.chatbot.update');
+    Route::post('/chatbot/knowledge-base', [AdminController::class, 'knowledgeBaseStore'])->name('settings.chatbot.knowledge-base.store');
+    Route::delete('/chatbot/knowledge-base/{knowledge}', [AdminController::class, 'knowledgeBaseDelete'])->name('settings.chatbot.knowledge-base.destroy');
+    Route::get('/chatbot/conversations/{conversation}/export', [AdminController::class, 'exportChat'])->name('settings.chatbot.conversations.export');
+    Route::delete('/chatbot/conversations/{conversation}', [AdminController::class, 'deleteChat'])->name('settings.chatbot.conversations.destroy');
+    Route::post('/chatbot/reindex', [AdminController::class, 'reindex'])->name('settings.chatbot.reindex');
+    Route::post('/chatbot/test', [AdminController::class, 'testAIConnection'])->name('settings.chatbot.test');
     
     // Categories CRUD
     Route::get('/categories', [AdminController::class, 'categoriesIndex'])->name('categories.index');
@@ -45,6 +55,16 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     Route::patch('/categories/{category}', [AdminController::class, 'categoriesUpdate'])->name('categories.update');
     Route::delete('/categories/{category}', [AdminController::class, 'categoriesDestroy'])->name('categories.destroy');
 });
+
+// AJAX Locale Switcher
+Route::post('/set-locale/{locale}', function ($locale) {
+    if (in_array($locale, ['en', 'bn'])) {
+        session(['locale' => $locale]);
+        app()->setLocale($locale);
+        return response()->json(['success' => true]);
+    }
+    return response()->json(['success' => false], 400);
+})->name('set-locale');
 
 // Seller Panel Routes
 Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->group(function () {
@@ -68,12 +88,8 @@ Route::middleware(['auth', 'role:seller'])->prefix('seller')->name('seller.')->g
     Route::patch('/leads/{enquiry}/status', [SellerController::class, 'leadsUpdateStatus'])->name('leads.status');
 });
 
-require __DIR__.'/auth.php';
+// AI Chatbot Public AJAX API
+Route::get('/chatbot/history', [\App\Http\Controllers\ChatController::class, 'history'])->name('chatbot.history');
+Route::post('/chatbot/message', [\App\Http\Controllers\ChatController::class, 'message'])->name('chatbot.message');
 
-// Language Switcher Route
-Route::get('/lang/{locale}', function ($locale) {
-    if (in_array($locale, ['en', 'bn'])) {
-        session()->put('locale', $locale);
-    }
-    return redirect()->back();
-})->name('locale.switch');
+require __DIR__.'/auth.php';
