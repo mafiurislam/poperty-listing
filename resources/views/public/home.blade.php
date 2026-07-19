@@ -2,18 +2,17 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="relative overflow-hidden min-h-[85vh] flex items-center pt-10" style="background-color: var(--body-bg);">
-    <!-- Abstract background decorations -->
-    <div class="absolute inset-0 z-0 opacity-35">
-        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full blur-[120px]" style="background-color: var(--primary-color);"></div>
-        <div class="absolute top-1/2 -left-40 w-96 h-96 rounded-full blur-[120px]" style="background-color: var(--secondary-color);"></div>
+<section class="relative overflow-hidden min-h-[85vh] flex items-center pt-10 bg-slate-950">
+    <!-- Full-width Responsive Background Image with Dark Overlay -->
+    <div class="absolute inset-0 z-0 select-none pointer-events-none">
+        <!-- Premium dark overlays for maximum text readability -->
+        <div class="absolute inset-0 bg-slate-950"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-transparent opacity-95"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50 opacity-90"></div>
         
-        @if(!empty($siteSettings['homepage_banner']))
-            <img src="{{ $siteSettings['homepage_banner'] }}" alt="Banner Background" class="w-full h-full object-cover opacity-15">
-        @else
-            <!-- Grid overlay -->
-            <div class="w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-10"></div>
-        @endif
+        <!-- Glowing radial spots representing primary/secondary branding -->
+        <div class="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full blur-[150px] opacity-30" style="background-color: var(--primary-color);"></div>
+        <div class="absolute bottom-[-100px] left-[-100px] w-[500px] h-[500px] rounded-full blur-[150px] opacity-20" style="background-color: var(--secondary-color);"></div>
     </div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-16 lg:py-24">

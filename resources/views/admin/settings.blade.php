@@ -23,6 +23,9 @@
         <button onclick="switchTab('contact')" id="tab-btn-contact" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:bg-slate-800 hover:text-white">
             <i class="fa-solid fa-address-book mr-2"></i> Contact Info
         </button>
+        <button onclick="switchTab('footer')" id="tab-btn-footer" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-sliders mr-2"></i> Footer Customizer
+        </button>
         <button onclick="switchTab('translations')" id="tab-btn-translations" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-bold transition-all text-slate-400 hover:bg-slate-800 hover:text-white">
             <i class="fa-solid fa-language mr-2"></i> Translations
         </button>
@@ -87,8 +90,7 @@
                 </div>
             </div>
 
-            <!-- Logo Uploads Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 <!-- Site Logo -->
                 <div class="glass-card p-5 rounded-2xl flex flex-col justify-between space-y-3">
                     <div>
@@ -110,18 +112,6 @@
                     <input type="file" name="site_favicon" id="site_favicon_file" class="hidden">
                     <label for="site_favicon_file" class="w-full py-2.5 rounded-xl border border-dashed border-slate-750 text-slate-400 hover:text-white hover:border-emerald-500 text-center text-xs font-semibold cursor-pointer transition-colors block">
                         <i class="fa-solid fa-upload mr-1.5"></i> Upload Favicon
-                    </label>
-                </div>
-
-                <!-- Homepage Banner -->
-                <div class="glass-card p-5 rounded-2xl flex flex-col justify-between space-y-3">
-                    <div>
-                        <h4 class="text-sm font-bold text-white">Hero Banner Image</h4>
-                        <p class="text-2xs text-slate-400 mt-1">1920x1080 background image.</p>
-                    </div>
-                    <input type="file" name="homepage_banner" id="homepage_banner_file" class="hidden">
-                    <label for="homepage_banner_file" class="w-full py-2.5 rounded-xl border border-dashed border-slate-750 text-slate-400 hover:text-white hover:border-emerald-500 text-center text-xs font-semibold cursor-pointer transition-colors block">
-                        <i class="fa-solid fa-upload mr-1.5"></i> Upload Banner
                     </label>
                 </div>
 
@@ -186,7 +176,7 @@
                     <div class="space-y-2">
                         <label class="block text-xs font-semibold text-slate-350 uppercase tracking-wider">Footer Background</label>
                         <div class="flex gap-2 items-center">
-                            <input type="color" name="footer_bg_color" value="{{ $settings['footer_bg_color'] ?? '#003333' }}" class="w-10 h-10 border-0 bg-transparent cursor-pointer rounded-lg">
+                            <input type="color" name="footer_bg_color" id="theme_footer_bg_color" value="{{ $settings['footer_bg_color'] ?? '#003333' }}" class="w-10 h-10 border-0 bg-transparent cursor-pointer rounded-lg">
                             <input type="text" value="{{ $settings['footer_bg_color'] ?? '#003333' }}" oninput="this.previousElementSibling.value = this.value" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white uppercase">
                         </div>
                     </div>
@@ -296,33 +286,224 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Company Name</label>
-                        <input type="text" name="company_name" value="{{ $settings['company_name'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="contact_company_name" name="company_name" value="{{ $settings['company_name'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Office Email Address</label>
-                        <input type="email" name="contact_email" value="{{ $settings['contact_email'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                        <input type="email" id="contact_contact_email" name="contact_email" value="{{ $settings['contact_email'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Contact Telephone Number</label>
-                        <input type="text" name="contact_phone" value="{{ $settings['contact_phone'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="contact_contact_phone" name="contact_phone" value="{{ $settings['contact_phone'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">WhatsApp Business Number</label>
-                        <input type="text" name="whatsapp_number" value="{{ $settings['whatsapp_number'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="contact_whatsapp_number" name="whatsapp_number" value="{{ $settings['whatsapp_number'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Physical Office Address</label>
-                    <textarea name="office_address" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">{{ $settings['office_address'] ?? '' }}</textarea>
+                    <textarea id="contact_office_address" name="office_address" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">{{ $settings['office_address'] ?? '' }}</textarea>
                 </div>
             </div>
 
             <div class="flex justify-end pt-4">
                 <button type="submit" class="btn-primary px-8"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Contact Info</button>
+            </div>
+        </div>
+
+        <!-- TAB 5: FOOTER CUSTOMIZER -->
+        <div id="tab-content-footer" class="tab-content space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Left panel: Form Controls -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card p-6 rounded-2xl space-y-4">
+                        <h3 class="text-lg font-bold text-white border-b border-slate-800 pb-3 flex justify-between items-center">
+                            <span><i class="fa-solid fa-square-poll-horizontal text-emerald-400 mr-1.5"></i> Footer Content & Visibility</span>
+                            <!-- Enable/Disable Contact Section Toggle -->
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="hidden" name="footer_contact_enabled" value="0">
+                                <input type="checkbox" id="footer_contact_enabled_input" name="footer_contact_enabled" value="1" {{ ($settings['footer_contact_enabled'] ?? '1') === '1' ? 'checked' : '' }} class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </h3>
+
+                        <!-- Colors Settings -->
+                        <div class="space-y-3 pt-2">
+                            <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Footer Color Customization</h4>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-2xs font-semibold text-slate-450 uppercase mb-1">Background</label>
+                                    <input type="color" id="footer_bg_color_input" value="{{ $settings['footer_bg_color'] ?? '#003333' }}" class="w-full h-9 border-0 bg-transparent cursor-pointer rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-2xs font-semibold text-slate-450 uppercase mb-1">Text Color</label>
+                                    <input type="color" id="footer_text_color_input" name="footer_text_color" value="{{ $settings['footer_text_color'] ?? '#cbd5e1' }}" class="w-full h-9 border-0 bg-transparent cursor-pointer rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-2xs font-semibold text-slate-450 uppercase mb-1">Links/Icons</label>
+                                    <input type="color" id="footer_link_color_input" name="footer_link_color" value="{{ $settings['footer_link_color'] ?? '#00cc99' }}" class="w-full h-9 border-0 bg-transparent cursor-pointer rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Text Inputs -->
+                        <div class="space-y-4 pt-2" id="contact-fields-container">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Contact Title</label>
+                                <input type="text" id="footer_contact_title_input" name="footer_contact_title" value="{{ $settings['footer_contact_title'] ?? 'Contact Us' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Office Address</label>
+                                <textarea id="footer_office_address_input" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">{{ $settings['office_address'] ?? '' }}</textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Phone Numbers</label>
+                                    <input type="text" id="footer_contact_phone_input" value="{{ $settings['contact_phone'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">WhatsApp Number</label>
+                                    <input type="text" id="footer_whatsapp_number_input" value="{{ $settings['whatsapp_number'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
+                                    <input type="email" id="footer_contact_email_input" value="{{ $settings['contact_email'] ?? '' }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Working Hours</label>
+                                    <input type="text" id="footer_working_hours_input" name="working_hours" value="{{ $settings['working_hours'] ?? '' }}" placeholder="e.g., Mon - Sat: 9am - 6pm" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Google Map URL</label>
+                                <input type="text" id="footer_google_map_link_input" name="google_map_link" value="{{ $settings['google_map_link'] ?? '' }}" placeholder="https://maps.google.com/..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <button type="submit" class="btn-primary w-full py-3.5"><i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Footer Settings</button>
+                    </div>
+                </div>
+                
+                <!-- Right panel: Interactive Live Preview -->
+                <div class="lg:col-span-7">
+                    <div class="sticky top-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-sm font-bold text-slate-350"><i class="fa-solid fa-eye text-emerald-400 mr-1.5"></i> Live Interactive Preview</h4>
+                            <span class="text-2xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-bold uppercase tracking-wider">Real-time</span>
+                        </div>
+                        
+                        <!-- Mini Preview Footer Card -->
+                        <div id="preview-footer-container" class="rounded-2xl border border-slate-850 p-6 overflow-hidden shadow-2xl transition-all duration-300">
+                            <style>
+                                #preview-footer-container {
+                                    background-color: var(--preview-bg, {{ $settings['footer_bg_color'] ?? '#003333' }});
+                                    color: var(--preview-text, {{ $settings['footer_text_color'] ?? '#cbd5e1' }});
+                                }
+                                #preview-footer-container .preview-header {
+                                    color: #FFFFFF !important;
+                                }
+                                #preview-footer-container .preview-icon {
+                                    color: var(--preview-link, {{ $settings['footer_link_color'] ?? '#00cc99' }}) !important;
+                                }
+                                #preview-footer-container .preview-link-text {
+                                    color: var(--preview-text, {{ $settings['footer_text_color'] ?? '#cbd5e1' }}) !important;
+                                }
+                                #preview-footer-container .preview-link-text:hover {
+                                    color: var(--preview-link, {{ $settings['footer_link_color'] ?? '#00cc99' }}) !important;
+                                }
+                                #preview-footer-container .preview-social-icon {
+                                    color: var(--preview-text, {{ $settings['footer_text_color'] ?? '#cbd5e1' }}) !important;
+                                    background-color: rgba(255, 255, 255, 0.05) !important;
+                                    transition: all 0.2s ease;
+                                }
+                                #preview-footer-container .preview-social-icon:hover {
+                                    background-color: var(--preview-link, {{ $settings['footer_link_color'] ?? '#00cc99' }}) !important;
+                                    color: #FFFFFF !important;
+                                }
+                            </style>
+
+                            <div class="space-y-8">
+                                <div id="preview-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs pb-6 border-b border-white/10">
+                                    <!-- Bio/About Section -->
+                                    <div class="space-y-3">
+                                        <div class="flex items-center gap-1.5">
+                                            @if(!empty($settings['footer_logo']))
+                                                <img src="{{ $settings['footer_logo'] }}" alt="Logo" class="max-h-8 object-contain">
+                                            @else
+                                                <div class="w-6 h-6 rounded gradient-bg flex items-center justify-center text-white">
+                                                    <i class="fa-solid fa-hotel text-2xs"></i>
+                                                </div>
+                                                <span class="font-bold text-white text-xs" id="preview-site-name">{{ $settings['site_name'] ?? 'Banglar Bariwala' }}</span>
+                                            @endif
+                                        </div>
+                                        <p class="text-slate-400 leading-relaxed text-2xs opacity-80">
+                                            Bengal's premium property listing portal. Connecting home seekers with verified hosts and real estate experts.
+                                        </p>
+                                        <div class="flex gap-2">
+                                            <span class="w-6 h-6 rounded bg-white/5 flex items-center justify-center text-slate-400 preview-social-icon text-2xs"><i class="fa-brands fa-facebook-f"></i></span>
+                                            <span class="w-6 h-6 rounded bg-white/5 flex items-center justify-center text-slate-400 preview-social-icon text-2xs"><i class="fa-brands fa-twitter"></i></span>
+                                            <span class="w-6 h-6 rounded bg-white/5 flex items-center justify-center text-slate-400 preview-social-icon text-2xs"><i class="fa-brands fa-instagram"></i></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Contact Info Section -->
+                                    <div id="preview-contact-col" class="space-y-3">
+                                        <h5 class="preview-header font-bold uppercase tracking-wider text-2xs" id="preview-contact-title">
+                                            {{ $settings['footer_contact_title'] ?? 'Contact Us' }}
+                                        </h5>
+                                        <ul class="space-y-2.5 text-2xs text-slate-400" id="preview-contact-list">
+                                            <li class="flex items-start gap-1.5" id="preview-item-address">
+                                                <i class="fa-solid fa-location-dot mt-0.5 preview-icon"></i>
+                                                <div>
+                                                    <span id="preview-text-address">{{ $settings['office_address'] ?? 'Salt Lake Sector V, Kolkata, India' }}</span>
+                                                    <div id="preview-map-link-container" class="mt-0.5">
+                                                        <span class="text-3xs font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"><i class="fa-solid fa-map-location-dot"></i> View on Map</span>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li class="flex items-center gap-1.5" id="preview-item-phone">
+                                                <i class="fa-solid fa-phone preview-icon"></i>
+                                                <span id="preview-text-phone">{{ $settings['contact_phone'] ?? '+91 (33) 4001-5002' }}</span>
+                                            </li>
+                                            <li class="flex items-center gap-1.5" id="preview-item-whatsapp">
+                                                <i class="fa-brands fa-whatsapp preview-icon text-xs"></i>
+                                                <span class="font-semibold cursor-pointer hover:underline">WhatsApp Chat</span>
+                                            </li>
+                                            <li class="flex items-center gap-1.5" id="preview-item-email">
+                                                <i class="fa-solid fa-envelope preview-icon"></i>
+                                                <span id="preview-text-email">{{ $settings['contact_email'] ?? 'support@banglarbariwala.com' }}</span>
+                                            </li>
+                                            <li class="flex items-center gap-1.5" id="preview-item-hours">
+                                                <i class="fa-regular fa-clock preview-icon"></i>
+                                                <span id="preview-text-hours">{{ $settings['working_hours'] ?? 'Mon - Sat: 9:00 AM - 6:00 PM' }}</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Copyright and Info -->
+                                <div class="flex flex-col sm:flex-row justify-between items-center text-3xs text-slate-500 gap-2">
+                                    <p>&copy; {{ date('Y') }} <span id="preview-copyright-name">{{ $settings['company_name'] ?? 'Banglar Bariwala Group' }}</span>. All rights reserved.</p>
+                                    <div class="flex gap-3">
+                                        <span class="hover:text-slate-450 cursor-pointer">Privacy Policy</span>
+                                        <span class="hover:text-slate-450 cursor-pointer">Terms</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </form>
@@ -452,5 +633,193 @@
             }
         });
     }
+
+    // Live Footer Customizer Engine
+    document.addEventListener('DOMContentLoaded', () => {
+        // Elements mapping
+        const footerBgInput = document.getElementById('footer_bg_color_input');
+        const footerTextInput = document.getElementById('footer_text_color_input');
+        const footerLinkInput = document.getElementById('footer_link_color_input');
+        const themeFooterBgInput = document.getElementById('theme_footer_bg_color');
+
+        const contactEnabledInput = document.getElementById('footer_contact_enabled_input');
+        const contactTitleInput = document.getElementById('footer_contact_title_input');
+        const mapLinkInput = document.getElementById('footer_google_map_link_input');
+        const workingHoursInput = document.getElementById('footer_working_hours_input');
+
+        const officeAddressInput = document.getElementById('footer_office_address_input');
+        const contactPhoneInput = document.getElementById('footer_contact_phone_input');
+        const whatsappNumberInput = document.getElementById('footer_whatsapp_number_input');
+        const contactEmailInput = document.getElementById('footer_contact_email_input');
+
+        const contactOfficeAddress = document.getElementById('contact_office_address');
+        const contactPhone = document.getElementById('contact_contact_phone');
+        const contactWhatsapp = document.getElementById('contact_whatsapp_number');
+        const contactEmail = document.getElementById('contact_contact_email');
+        const contactCompanyName = document.getElementById('contact_company_name');
+
+        // Preview elements
+        const previewFooter = document.getElementById('preview-footer-container');
+        const previewContactCol = document.getElementById('preview-contact-col');
+        const previewGrid = document.getElementById('preview-grid');
+        const previewContactTitle = document.getElementById('preview-contact-title');
+        
+        const previewTextAddress = document.getElementById('preview-text-address');
+        const previewTextPhone = document.getElementById('preview-text-phone');
+        const previewTextEmail = document.getElementById('preview-text-email');
+        const previewTextHours = document.getElementById('preview-text-hours');
+        
+        const previewItemAddress = document.getElementById('preview-item-address');
+        const previewItemPhone = document.getElementById('preview-item-phone');
+        const previewItemWhatsapp = document.getElementById('preview-item-whatsapp');
+        const previewItemEmail = document.getElementById('preview-item-email');
+        const previewItemHours = document.getElementById('preview-item-hours');
+        const previewMapContainer = document.getElementById('preview-map-link-container');
+        const previewCopyrightName = document.getElementById('preview-copyright-name');
+
+        // Function to update colors dynamically
+        function updateColors() {
+            if (previewFooter) {
+                previewFooter.style.setProperty('--preview-bg', footerBgInput.value);
+                previewFooter.style.setProperty('--preview-text', footerTextInput.value);
+                previewFooter.style.setProperty('--preview-link', footerLinkInput.value);
+            }
+        }
+
+        // Initialize colors preview
+        updateColors();
+
+        // Bi-directional color synchronization between tabs
+        if (footerBgInput && themeFooterBgInput) {
+            footerBgInput.addEventListener('input', () => {
+                themeFooterBgInput.value = footerBgInput.value;
+                // Also update the text field next to it if it exists in theme customizer
+                const textSibling = themeFooterBgInput.nextElementSibling;
+                if (textSibling) textSibling.value = footerBgInput.value;
+                updateColors();
+            });
+            themeFooterBgInput.addEventListener('input', () => {
+                footerBgInput.value = themeFooterBgInput.value;
+                updateColors();
+            });
+        }
+        
+        if (footerTextInput) footerTextInput.addEventListener('input', updateColors);
+        if (footerLinkInput) footerLinkInput.addEventListener('input', updateColors);
+
+        // Bi-directional content sync and live updates
+        function setupSync(sourceEl, targetEl, callback) {
+            if (sourceEl && targetEl) {
+                // Set initial value from whichever has it
+                if (!sourceEl.value && targetEl.value) {
+                    sourceEl.value = targetEl.value;
+                } else if (sourceEl.value && !targetEl.value) {
+                    targetEl.value = sourceEl.value;
+                }
+                
+                sourceEl.addEventListener('input', () => {
+                    targetEl.value = sourceEl.value;
+                    if (callback) callback(sourceEl.value);
+                });
+                targetEl.addEventListener('input', () => {
+                    sourceEl.value = targetEl.value;
+                    if (callback) callback(targetEl.value);
+                });
+                
+                // Trigger callback with initial value
+                if (callback) callback(sourceEl.value);
+            } else if (sourceEl && callback) {
+                sourceEl.addEventListener('input', () => callback(sourceEl.value));
+                if (callback) callback(sourceEl.value);
+            }
+        }
+
+        // Sync inputs and trigger preview updates
+        setupSync(officeAddressInput, contactOfficeAddress, (val) => {
+            if (previewTextAddress && previewItemAddress) {
+                previewTextAddress.textContent = val;
+                previewItemAddress.style.display = val.trim() ? '' : 'none';
+            }
+        });
+        
+        setupSync(contactPhoneInput, contactPhone, (val) => {
+            if (previewTextPhone && previewItemPhone) {
+                previewTextPhone.textContent = val;
+                previewItemPhone.style.display = val.trim() ? '' : 'none';
+            }
+        });
+        
+        setupSync(whatsappNumberInput, contactWhatsapp, (val) => {
+            if (previewItemWhatsapp) {
+                previewItemWhatsapp.style.display = val.trim() ? '' : 'none';
+            }
+        });
+        
+        setupSync(contactEmailInput, contactEmail, (val) => {
+            if (previewTextEmail && previewItemEmail) {
+                previewTextEmail.textContent = val;
+                previewItemEmail.style.display = val.trim() ? '' : 'none';
+            }
+        });
+        
+        setupSync(contactCompanyName, null, (val) => {
+            if (previewCopyrightName) {
+                previewCopyrightName.textContent = val;
+            }
+        });
+
+        // Other preview triggers
+        if (contactTitleInput && previewContactTitle) {
+            contactTitleInput.addEventListener('input', () => {
+                previewContactTitle.textContent = contactTitleInput.value;
+            });
+            previewContactTitle.textContent = contactTitleInput.value;
+        }
+
+        if (workingHoursInput && previewTextHours && previewItemHours) {
+            workingHoursInput.addEventListener('input', () => {
+                const val = workingHoursInput.value;
+                previewTextHours.textContent = val;
+                previewItemHours.style.display = val.trim() ? '' : 'none';
+            });
+            previewTextHours.textContent = workingHoursInput.value;
+            previewItemHours.style.display = workingHoursInput.value.trim() ? '' : 'none';
+        }
+
+        if (mapLinkInput && previewMapContainer) {
+            mapLinkInput.addEventListener('input', () => {
+                previewMapContainer.style.display = mapLinkInput.value.trim() ? '' : 'none';
+            });
+            previewMapContainer.style.display = mapLinkInput.value.trim() ? '' : 'none';
+        }
+
+        // Toggle contact section in preview
+        function updateContactVisibility() {
+            const isEnabled = contactEnabledInput.checked;
+            const container = document.getElementById('contact-fields-container');
+            
+            if (isEnabled) {
+                if (previewContactCol) previewContactCol.classList.remove('hidden');
+                if (previewGrid) {
+                    previewGrid.classList.remove('sm:grid-cols-1');
+                    previewGrid.classList.add('sm:grid-cols-2');
+                }
+                if (container) container.style.opacity = '1';
+            } else {
+                if (previewContactCol) previewContactCol.classList.add('hidden');
+                if (previewGrid) {
+                    previewGrid.classList.remove('sm:grid-cols-2');
+                    previewGrid.classList.add('sm:grid-cols-1');
+                }
+                if (container) container.style.opacity = '0.5';
+            }
+        }
+
+        if (contactEnabledInput) {
+            contactEnabledInput.addEventListener('change', updateContactVisibility);
+            // Run initially
+            updateContactVisibility();
+        }
+    });
 </script>
 @endsection

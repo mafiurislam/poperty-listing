@@ -245,8 +245,8 @@ class DatabaseSeeder extends Seeder
         Setting::set('site_name', 'Banglar Bariwala');
         Setting::set('site_tagline', 'Bengal\'s Premium Property Listing Portal');
         Setting::set('site_font', 'Inter');
-        Setting::set('logo_width', '130');
-        Setting::set('logo_height', '32');
+        Setting::set('logo_width', '180');
+        Setting::set('logo_height', '45');
         Setting::set('header_bg_color', '#003333');
         Setting::set('footer_bg_color', '#003333');
         Setting::set('body_bg_color', '#004d4d');

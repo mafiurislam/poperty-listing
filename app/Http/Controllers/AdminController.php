@@ -99,19 +99,39 @@ class AdminController extends Controller
 
     public function updateSettings(Request $request)
     {
+        // Validate branding and image files
+        $request->validate([
+            'site_logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'site_favicon' => 'nullable|image|mimes:jpeg,png,jpg,ico|max:1024',
+            'homepage_banner' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'footer_logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'payment_qr_code' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
         // 1. Text & Config validations
         $fields = [
             'site_name', 'site_tagline', 'site_font', 'logo_width', 'logo_height',
             'company_name', 'contact_phone', 'whatsapp_number', 'contact_email', 'office_address',
             'header_bg_color', 'footer_bg_color', 'body_bg_color', 'primary_color', 'secondary_color',
             'button_color', 'button_hover_color', 'link_color', 'hover_color', 'card_bg_color',
-            'border_color', 'text_color'
+            'border_color', 'text_color', 'footer_contact_title', 'working_hours', 'google_map_link',
+            'footer_contact_enabled', 'footer_text_color', 'footer_link_color'
         ];
 
         foreach ($fields as $field) {
             if ($request->has($field)) {
                 Setting::set($field, $request->input($field));
             }
+        }
+
+        // Handle banner removal
+        if ($request->input('remove_homepage_banner') == '1') {
+            $oldPath = Setting::get('homepage_banner');
+            if ($oldPath && str_starts_with($oldPath, '/storage/')) {
+                $relativePath = str_replace('/storage/', '', $oldPath);
+                Storage::disk('public')->delete($relativePath);
+            }
+            Setting::set('homepage_banner', '');
         }
 
         // 2. File uploads handler
@@ -162,9 +182,17 @@ class AdminController extends Controller
             'type' => 'required|in:residential,commercial,land,agricultural',
             'description' => 'nullable|string|max:500',
             'icon' => 'nullable|string|max:50',
-            'image' => 'nullable|url|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'sort_order' => 'required|integer',
         ]);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = 'category_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('categories', $filename, 'public');
+            $imagePath = '/storage/' . $path;
+        }
 
         Category::create([
             'name' => $request->name,
@@ -172,7 +200,7 @@ class AdminController extends Controller
             'type' => $request->type,
             'description' => $request->description,
             'icon' => $request->icon ?? 'home',
-            'image' => $request->image,
+            'image' => $imagePath,
             'sort_order' => $request->sort_order,
             'is_active' => true,
         ]);
@@ -187,10 +215,33 @@ class AdminController extends Controller
             'type' => 'required|in:residential,commercial,land,agricultural',
             'description' => 'nullable|string|max:500',
             'icon' => 'nullable|string|max:50',
-            'image' => 'nullable|url|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'sort_order' => 'required|integer',
             'is_active' => 'required|boolean',
         ]);
+
+        $imagePath = $category->image;
+
+        if ($request->input('remove_image') == '1') {
+            if ($imagePath && str_starts_with($imagePath, '/storage/')) {
+                $relativePath = str_replace('/storage/', '', $imagePath);
+                Storage::disk('public')->delete($relativePath);
+            }
+            $imagePath = null;
+        }
+
+        if ($request->hasFile('image')) {
+            // Delete old image if it exists
+            if ($imagePath && str_starts_with($imagePath, '/storage/')) {
+                $relativePath = str_replace('/storage/', '', $imagePath);
+                Storage::disk('public')->delete($relativePath);
+            }
+
+            $file = $request->file('image');
+            $filename = 'category_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('categories', $filename, 'public');
+            $imagePath = '/storage/' . $path;
+        }
 
         $category->update([
             'name' => $request->name,
@@ -198,7 +249,7 @@ class AdminController extends Controller
             'type' => $request->type,
             'description' => $request->description,
             'icon' => $request->icon ?? 'home',
-            'image' => $request->image,
+            'image' => $imagePath,
             'sort_order' => $request->sort_order,
             'is_active' => $request->is_active,
         ]);
@@ -230,6 +281,10 @@ class AdminController extends Controller
 
     public function updateChatbotSettings(Request $request)
     {
+        $request->validate([
+            'chatbot_avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
         $fields = [
             'chatbot_enabled', 'chatbot_name', 'chatbot_welcome_message_en', 'chatbot_welcome_message_bn',
             'chatbot_fallback_message_en', 'chatbot_fallback_message_bn', 'chatbot_suggested_questions',

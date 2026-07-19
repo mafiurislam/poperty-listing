@@ -68,7 +68,7 @@ class SellerController extends Controller
             'bio' => 'nullable|string|max:1000',
             'whatsapp_number' => 'required|string|max:15',
             'website' => 'nullable|url|max:255',
-            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $data = $request->only(['business_name', 'bio', 'whatsapp_number', 'website']);
@@ -116,7 +116,7 @@ class SellerController extends Controller
             'google_maps_link' => 'nullable|string',
             'features' => 'nullable|array',
             'images' => 'required|array|min:1|max:10',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:3072',
+            'images.*' => 'image|mimes:jpeg,png,jpg|max:3072',
         ]);
 
         // Generate Slug
@@ -252,7 +252,7 @@ class SellerController extends Controller
             'google_maps_link' => 'nullable|string',
             'features' => 'nullable|array',
             'images' => 'nullable|array|max:10',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:3072',
+            'images.*' => 'image|mimes:jpeg,png,jpg|max:3072',
         ]);
 
         $property->update([

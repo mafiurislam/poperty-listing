@@ -86,7 +86,7 @@
     <div class="lg:col-span-4 bg-white border border-slate-100 rounded-3xl p-6 shadow-md space-y-6">
         <h3 id="form-header" class="font-bold text-lg text-slate-800 border-b border-slate-100 pb-3">Create Category</h3>
         
-        <form id="category-form" action="{{ route('admin.categories.store') }}" method="POST" class="space-y-4">
+        <form id="category-form" action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             <input type="hidden" id="method-field" name="_method" value="POST">
 
@@ -124,10 +124,24 @@
                 </select>
             </div>
 
-            <!-- Image Link -->
+            <!-- Featured Image Upload -->
             <div class="space-y-1.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Featured Image URL</label>
-                <input type="url" id="cat-image" name="image" class="w-full bg-slate-50 border border-slate-200 text-slate-800 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition-all placeholder:text-slate-400" placeholder="https://unsplash.com/photo-...">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Featured Image</label>
+                
+                <!-- Thumbnail Preview Container -->
+                <div id="cat-img-preview-container" class="w-full h-32 rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden relative flex items-center justify-center hidden">
+                    <img id="cat-img-preview" src="" alt="Category Preview" class="w-full h-full object-cover">
+                    <button type="button" onclick="clearSelectedCategoryImage()" class="absolute top-2 right-2 p-1.5 bg-rose-600 hover:bg-rose-500 rounded-lg text-white text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-xmark"></i> Remove
+                    </button>
+                </div>
+                
+                <!-- Upload input & trigger label -->
+                <input type="file" id="cat-image-file" name="image" accept="image/*" onchange="previewCategoryImage(this)" class="hidden">
+                <label for="cat-image-file" id="cat-image-label" class="w-full py-3 rounded-xl border border-dashed border-slate-350 text-slate-550 hover:text-emerald-600 hover:border-emerald-500 text-center text-xs font-semibold cursor-pointer transition-colors block">
+                    <i class="fa-solid fa-image mr-1.5"></i> Choose Category Image
+                </label>
+                <input type="hidden" name="remove_image" id="remove_image_input" value="0">
             </div>
 
             <!-- Sort Order -->
@@ -171,9 +185,25 @@
         document.getElementById('cat-type').value = cat.type;
         document.getElementById('cat-desc').value = cat.description || '';
         document.getElementById('cat-icon').value = cat.icon || 'home';
-        document.getElementById('cat-image').value = cat.image || '';
         document.getElementById('cat-order').value = cat.sort_order;
         document.getElementById('cat-active').value = cat.is_active;
+
+        // Image Preview & Upload fields
+        document.getElementById('remove_image_input').value = '0';
+        document.getElementById('cat-image-file').value = '';
+        const previewImg = document.getElementById('cat-img-preview');
+        const previewContainer = document.getElementById('cat-img-preview-container');
+        const uploadLabel = document.getElementById('cat-image-label');
+
+        if (cat.image) {
+            previewImg.src = cat.image;
+            previewContainer.classList.remove('hidden');
+            uploadLabel.classList.add('hidden');
+        } else {
+            previewImg.src = '';
+            previewContainer.classList.add('hidden');
+            uploadLabel.classList.remove('hidden');
+        }
 
         // Show inputs/buttons
         document.getElementById('active-group').classList.remove('hidden');
@@ -191,13 +221,44 @@
         document.getElementById('cat-type').value = 'residential';
         document.getElementById('cat-desc').value = '';
         document.getElementById('cat-icon').value = 'home';
-        document.getElementById('cat-image').value = '';
         document.getElementById('cat-order').value = '0';
+        
+        // Reset image fields
+        document.getElementById('remove_image_input').value = '0';
+        document.getElementById('cat-image-file').value = '';
+        document.getElementById('cat-img-preview').src = '';
+        document.getElementById('cat-img-preview-container').classList.add('hidden');
+        document.getElementById('cat-image-label').classList.remove('hidden');
         
         // Hide inputs/buttons
         document.getElementById('active-group').classList.add('hidden');
         document.getElementById('cancel-btn').classList.add('hidden');
         document.getElementById('submit-btn').textContent = 'Create';
+    }
+
+    function previewCategoryImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImg = document.getElementById('cat-img-preview');
+                const previewContainer = document.getElementById('cat-img-preview-container');
+                const uploadLabel = document.getElementById('cat-image-label');
+                
+                previewImg.src = e.target.result;
+                previewContainer.classList.remove('hidden');
+                uploadLabel.classList.add('hidden');
+                document.getElementById('remove_image_input').value = '0';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function clearSelectedCategoryImage() {
+        document.getElementById('cat-image-file').value = '';
+        document.getElementById('cat-img-preview').src = '';
+        document.getElementById('cat-img-preview-container').classList.add('hidden');
+        document.getElementById('cat-image-label').classList.remove('hidden');
+        document.getElementById('remove_image_input').value = '1';
     }
 </script>
 @endsection

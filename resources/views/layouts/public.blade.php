@@ -46,6 +46,9 @@
             --border-color: {{ $siteSettings['border_color'] ?? '#008080' }};
             --text-color: {{ $siteSettings['text_color'] ?? '#FFFFFF' }};
             --font-family: '{{ $siteSettings['site_font'] ?? 'Inter' }}', sans-serif;
+            
+            --footer-text: {{ $siteSettings['footer_text_color'] ?? '#cbd5e1' }};
+            --footer-link: {{ $siteSettings['footer_link_color'] ?? '#00cc99' }};
         }
 
         body {
@@ -67,7 +70,36 @@
 
         .footer-bg {
             background-color: var(--footer-bg) !important;
+            color: var(--footer-text) !important;
             border-top: 1px solid var(--border-color) !important;
+        }
+
+        .footer-bg a {
+            color: var(--footer-text) !important;
+            transition: all 0.2s ease;
+        }
+
+        .footer-bg a:hover {
+            color: var(--footer-link) !important;
+        }
+
+        .footer-bg h4 {
+            color: #FFFFFF !important;
+        }
+
+        .footer-bg .footer-icon {
+            color: var(--footer-link) !important;
+        }
+
+        .footer-bg .social-icon-link {
+            color: var(--footer-text) !important;
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            transition: all 0.2s ease;
+        }
+
+        .footer-bg .social-icon-link:hover {
+            color: #FFFFFF !important;
+            background-color: var(--footer-link) !important;
         }
 
         .glass-card {
@@ -268,9 +300,9 @@
     </main>
 
     <!-- Footer Area -->
-    <footer class="footer-bg text-slate-300 mt-20 pt-16 pb-8">
+    <footer class="footer-bg mt-20 pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 pb-12 border-b border-slate-800">
+            <div class="grid grid-cols-1 {{ ($siteSettings['footer_contact_enabled'] ?? '1') === '1' ? 'md:grid-cols-4' : 'md:grid-cols-3' }} gap-12 pb-12 border-b border-slate-800">
                 
                 <!-- Logo & Bio -->
                 <div class="space-y-4">
@@ -290,10 +322,10 @@
                         {{ \App\Models\Translation::trans('footer_text', 'Bengal\'s premium property listing portal. Connecting home seekers with verified hosts and real estate experts.') }}
                     </p>
                     <div class="flex gap-4 pt-2">
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-facebook-f text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-twitter text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-instagram text-sm"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all"><i class="fa-brands fa-linkedin-in text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg social-icon-link flex items-center justify-center transition-all"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg social-icon-link flex items-center justify-center transition-all"><i class="fa-brands fa-twitter text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg social-icon-link flex items-center justify-center transition-all"><i class="fa-brands fa-instagram text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-lg social-icon-link flex items-center justify-center transition-all"><i class="fa-brands fa-linkedin-in text-sm"></i></a>
                     </div>
                 </div>
 
@@ -317,15 +349,56 @@
                     </ul>
                 </div>
 
+                @if(($siteSettings['footer_contact_enabled'] ?? '1') === '1')
                 <!-- Contact Info -->
                 <div>
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-5" data-i18n="contact_us">Contact Us</h4>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-5">
+                        {{ $siteSettings['footer_contact_title'] ?? 'Contact Us' }}
+                    </h4>
                     <ul class="space-y-3 text-sm text-slate-400">
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-emerald-400 text-xs w-4"></i> {{ $siteSettings['office_address'] }}</li>
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_phone'] }}</li>
-                        <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-emerald-400 text-xs w-4"></i> {{ $siteSettings['contact_email'] }}</li>
+                        @if(!empty($siteSettings['office_address']))
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-location-dot footer-icon text-xs w-4 mt-1"></i>
+                                <div>
+                                    {{ $siteSettings['office_address'] }}
+                                    @if(!empty($siteSettings['google_map_link']))
+                                        <br>
+                                        <a href="{{ $siteSettings['google_map_link'] }}" target="_blank" class="text-xs hover:underline inline-flex items-center gap-1 mt-1 font-semibold" style="color: var(--footer-link)">
+                                            <i class="fa-solid fa-map-location-dot"></i> View on Map
+                                        </a>
+                                    @endif
+                                </div>
+                            </li>
+                        @endif
+                        @if(!empty($siteSettings['contact_phone']))
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-phone footer-icon text-xs w-4"></i> 
+                                {{ $siteSettings['contact_phone'] }}
+                            </li>
+                        @endif
+                        @if(!empty($siteSettings['whatsapp_number']))
+                            <li class="flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp footer-icon text-sm w-4"></i>
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siteSettings['whatsapp_number']) }}" target="_blank" class="hover:underline" style="color: var(--footer-link)">
+                                    WhatsApp Chat
+                                </a>
+                            </li>
+                        @endif
+                        @if(!empty($siteSettings['contact_email']))
+                            <li class="flex items-center gap-2">
+                                <i class="fa-solid fa-envelope footer-icon text-xs w-4"></i> 
+                                {{ $siteSettings['contact_email'] }}
+                            </li>
+                        @endif
+                        @if(!empty($siteSettings['working_hours']))
+                            <li class="flex items-center gap-2">
+                                <i class="fa-regular fa-clock footer-icon text-xs w-4"></i> 
+                                {{ $siteSettings['working_hours'] }}
+                            </li>
+                        @endif
                     </ul>
                 </div>
+                @endif
 
             </div>
 
